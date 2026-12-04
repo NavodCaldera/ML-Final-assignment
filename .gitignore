@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Raw downloads (CBSL PDFs are re-downloadable with scripts/01_download_reports.py)
+data/raw/
+
+# Logs and temporary files
+*.log
+tmp/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+
+# Course brief (kept locally, not published)
+Assessment_Guidelines.pdf
