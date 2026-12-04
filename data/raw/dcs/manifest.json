@@ -1,0 +1,74 @@
+[
+  {
+    "variable": "yield_kg_per_ha",
+    "season": "Maha",
+    "file": "Average_Yeild-Maha_Season-1979-2025.xlsx",
+    "url": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics/Average_Yeild-Maha_Season-1979-2025",
+    "retrieved_at_utc": "2026-12-04T21:03:21+00:00",
+    "bytes": 51083,
+    "sha256": "cc60576d2828307b6275c58fe231b269080bc6c3c08e94c32161f547c160515a"
+  },
+  {
+    "variable": "yield_kg_per_ha",
+    "season": "Yala",
+    "file": "Average_Yeild-Yala_Season-1979-2025.xlsx",
+    "url": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics/Average_Yeild-Yala_Season-1979-2025",
+    "retrieved_at_utc": "2026-12-04T21:03:25+00:00",
+    "bytes": 47225,
+    "sha256": "e3c2a2a75b83d999787e2b86468566314edc6ca05ca7071338c5d5472c96554c"
+  },
+  {
+    "variable": "sown_extent_ha",
+    "season": "Maha",
+    "file": "Sown_Extent-Maha_Seasons-1979-2025.xlsx",
+    "url": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics/Sown_Extent-Maha_Seasons-1979-2025",
+    "retrieved_at_utc": "2026-12-04T21:03:29+00:00",
+    "bytes": 53495,
+    "sha256": "3c8c886f0c4eb271da69305d695a0faf29cecb9d0edf2bf78f0d192defbf4bc8"
+  },
+  {
+    "variable": "sown_extent_ha",
+    "season": "Yala",
+    "file": "Sown_Extent-Yala_Seasons-1979-2025.xlsx",
+    "url": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics/Sown_Extent-Yala_Seasons-1979-2025",
+    "retrieved_at_utc": "2026-12-04T21:03:36+00:00",
+    "bytes": 52501,
+    "sha256": "6d2d037e67fec1293b7ce5ca761610f4bc06d35c8d02964bd1c448225a321e4f"
+  },
+  {
+    "variable": "harvested_extent_ha",
+    "season": "Maha",
+    "file": "Harvested_Extent-Maha_Seasons-1979-2025.xlsx",
+    "url": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics/Harvested_Extent-Maha_Seasons-1979-2025",
+    "retrieved_at_utc": "2026-12-04T21:03:40+00:00",
+    "bytes": 52036,
+    "sha256": "fe00efe9d8712df08e800826d1b1d7bebda2c4e75135a9d80f5e68aae94ad163"
+  },
+  {
+    "variable": "harvested_extent_ha",
+    "season": "Yala",
+    "file": "Harvested_Extent-Yala_Seasons-1979-2025.xlsx",
+    "url": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics/Harvested_Extent-Yala_Seasons-1979-2025",
+    "retrieved_at_utc": "2026-12-04T21:03:44+00:00",
+    "bytes": 52191,
+    "sha256": "2f68bd570bee45498a95e537e9eb49b6ebcba06471aed002b1677c7da2a3993f"
+  },
+  {
+    "variable": "production_mt",
+    "season": "Maha",
+    "file": "Production-Maha_Season-1979-2025.xlsx",
+    "url": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics/Production-Maha_Season-1979-2025",
+    "retrieved_at_utc": "2026-12-04T21:03:48+00:00",
+    "bytes": 20147,
+    "sha256": "d04df3eaba8b9271d7be94b9fedb4574c367bb288e4771cc063500f0045514c4"
+  },
+  {
+    "variable": "production_mt",
+    "season": "Yala",
+    "file": "Production-Yala_Season-1979-2025.xlsx",
+    "url": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics/Production-Yala_Season-1979-2025",
+    "retrieved_at_utc": "2026-12-04T21:03:51+00:00",
+    "bytes": 19449,
+    "sha256": "443f744780527b86e59fa34547f5edc17f1fd772919095216d66a50a9a6561f9"
+  }
+]
