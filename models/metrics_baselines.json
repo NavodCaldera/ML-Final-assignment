@@ -1,0 +1,72 @@
+{
+  "models": {
+    "naive": {
+      "val": {
+        "rmse": 569.9,
+        "mae": 429.0,
+        "mape_pct": 10.89,
+        "r2": 0.5,
+        "n": 294
+      },
+      "test": {
+        "rmse": 789.7,
+        "mae": 586.2,
+        "mape_pct": 16.94,
+        "r2": 0.31,
+        "n": 319
+      }
+    },
+    "linear_regression": {
+      "val": {
+        "rmse": 506.5,
+        "mae": 379.1,
+        "mape_pct": 9.67,
+        "r2": 0.605,
+        "n": 294
+      },
+      "test": {
+        "rmse": 734.3,
+        "mae": 523.6,
+        "mape_pct": 16.25,
+        "r2": 0.404,
+        "n": 319
+      }
+    },
+    "decision_tree": {
+      "val": {
+        "rmse": 578.5,
+        "mae": 426.1,
+        "mape_pct": 10.63,
+        "r2": 0.485,
+        "n": 294
+      },
+      "test": {
+        "rmse": 732.5,
+        "mae": 541.9,
+        "mape_pct": 15.92,
+        "r2": 0.407,
+        "n": 319
+      }
+    }
+  },
+  "settings": {
+    "naive": {
+      "val_fit": {},
+      "final_fit": {}
+    },
+    "linear_regression": {
+      "val_fit": {},
+      "final_fit": {}
+    },
+    "decision_tree": {
+      "val_fit": {
+        "max_depth": 5,
+        "min_samples_leaf": 1
+      },
+      "final_fit": {
+        "max_depth": 4,
+        "min_samples_leaf": 20
+      }
+    }
+  }
+}
