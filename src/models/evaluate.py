@@ -15,7 +15,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import matplotlib.pyplot as plt
+import matplotlib
+
+matplotlib.use("Agg")  # draw to files only: no GUI windows (GUI backends also break when Optuna uses threads)
+import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error, mean_squared_error, r2_score
