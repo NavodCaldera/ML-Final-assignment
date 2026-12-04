@@ -29,11 +29,11 @@ gradient-boosted trees, explained with SHAP and served in a public Streamlit app
 | # | Phase | Status |
 |---|---|---|
 | 0 | Project setup | done |
-| 1 | DCS paddy statistics: download, parse, harmonise, validate | todo |
-| 2 | NASA POWER monthly weather, aggregated per district and season | todo |
-| 3 | Merge, feature engineering, data card, Kaggle / HF metadata, tests | todo |
-| 4 | EDA notebook | todo |
-| 5 | Baselines (naive, Linear Regression, Decision Tree) | todo |
+| 1 | DCS paddy statistics: download, parse, harmonise, validate | done |
+| 2 | NASA POWER monthly weather, aggregated per district and season | done |
+| 3 | Merge, feature engineering, data card, Kaggle / HF metadata, tests | done |
+| 4 | EDA notebook | done |
+| 5 | Baselines (naive, Linear Regression, Decision Tree) | done |
 | 6 | Optuna tuning, stacking and voting ensembles, final model | todo |
 | 7 | SHAP global and local explanations | todo |
 | 8 | Streamlit app + tests | todo |

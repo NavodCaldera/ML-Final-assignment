@@ -144,6 +144,18 @@ missing values natively; linear baselines use median imputation fitted on the tr
 8. **Agro-zone labels are approximate.** Many districts span two zones.
 9. **Source data error kept as published:** Puttalam Maha 1983/84 shows a harvested extent larger than the sown
    extent.
+10. **NASA POWER rainfall is not consistent over time.** Averaged over the 25 district points, the yearly total is
+    only 411 mm in 1995 and 496 mm in 1996, around 1,000–1,300 mm in most other years before 2005, and
+    mostly 1,600–2,600 mm since 2010. Colombo, for example, gets about 800 mm in 1995 and about 3,000 mm in 2023. A rise
+    this large is unlikely to be only real weather. It probably reflects changes over time in the observations
+    behind the MERRA-2 reanalysis, which NASA POWER's rainfall comes from. Compared with the 1984–2013 normal, the
+    mean rain anomaly is +25% in 2014–2019 and +56% in 2020–2026. Humidity shows the same pattern on a smaller
+    scale: the yearly mean is 72.9% in 1995–96, 78.3% over 1984–2004 and 82.1% since 2010. Solar radiation and the
+    long-run temperature mean stay stable. Use the rain and humidity columns with care, especially across decades.
+    Gauge-calibrated rainfall such as CHIRPS would fix this.
+11. **Yala 2025 may be preliminary.** In the source workbook the Yala 2025 yields are unrounded, while every
+    earlier season is a whole number. The workbooks carry no "provisional" note, so the figures are kept as
+    published. DCS may revise them.
 
 ## Intended use
 
