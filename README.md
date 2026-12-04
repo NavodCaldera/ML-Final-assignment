@@ -1,55 +1,35 @@
-# Sri Lanka Daily Food Price Forecaster
+# PaddyCast LK
 
-**CM3720 Machine Learning — Final Assignment (individual)**
+**Explainable district-level paddy yield prediction for Sri Lanka using a stacked ensemble**
+CM3720 Machine Learning: individual final assignment.
 
-> **Status: work in progress.** Planning and research are done; data collection is next.
-> See [docs/PLAN.md](docs/PLAN.md) for the full plan and task list.
+> **Status: work in progress.** The project skeleton is in place; the data pipeline is being built.
+> The plan is in [docs/PLAN.md](docs/PLAN.md), and every design decision and its reason is in
+> [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Problem
+PaddyCast LK predicts the **average paddy yield (kg per hectare)** of each Sri Lankan district for a Maha or Yala season.
+It uses the season's weather, the district's irrigation mix and sown extent, and its past yields. Rice is the staple
+food, so an early estimate of the harvest helps with food-security and import planning.
 
-Food prices in Sri Lanka, vegetables especially, can change sharply from one week to the next with weather, harvests
-and supply. Households, farmers, traders and small food businesses all have to plan around these changes. This project
-forecasts the price of a food commodity at a given market a few days ahead, and shows how confident the forecast is
-and what drives it.
-
-## Data
-
-The dataset is collected from the **Central Bank of Sri Lanka (CBSL) Daily Price Reports**, published as a PDF on each
-working day. They list wholesale and retail prices of rice, vegetables, other staples, fish and fruit at markets such as
-Pettah and Dambulla. Scripts download the reports and extract the tables into a tidy CSV. Details are in
-[docs/data_source_notes.md](docs/data_source_notes.md).
-
-## Approach
-
-- **Model**: gradient-boosted tree ensembles (LightGBM, CatBoost), tuned with Optuna. Compared against naive
-  persistence, seasonal naive and Linear/Ridge regression baselines.
-- **Validation**: chronological train / validation / test split; the test year is used once.
-- **Metrics**: MAE, RMSE, MAPE, MASE and R², with prediction intervals and SHAP explanations.
-- **App**: Streamlit, deployed on Hugging Face Spaces.
-
-How the project follows the course material: [docs/course_notes.md](docs/course_notes.md).
-
-## Links
-
-| Item | Link |
-|---|---|
-| Dataset (Hugging Face) | *to be added* |
-| Deployed app (Hugging Face Space) | *to be added* |
-| Report | *to be added* |
-
-## Repository layout (planned)
+## Repository layout
 
 ```
-scripts/   01_download_reports.py, 02_parse_reports.py
-src/       feature engineering, training, evaluation
-app/       Streamlit application
-data/      processed/ (published CSV); raw/ PDFs are not committed
-models/    trained model files + metadata
-docs/      plan, notes, data card, report, slides
+src/config.py        districts, coordinates, agro-zones, season windows, paths
+src/data/            download + parse DCS paddy tables, NASA POWER weather, build + validate the dataset
+src/models/          baselines, Optuna tuning, stacking / voting ensembles, training, evaluation
+src/explain/         SHAP analysis
+app/                 Streamlit app
+data/raw/            downloaded source files (small, kept for provenance)
+data/interim/        parsed per-source tables
+data/processed/      final published dataset
+models/              trained model + metadata
+notebooks/           EDA and model comparison
+reports/             figures, report and slides outlines
+tests/               pytest checks
 ```
 
-Setup and run instructions will be added with the code.
+Setup and run instructions, results and links will be added as each phase is finished.
 
-## Acknowledgements
+## Licence
 
-Price data: Central Bank of Sri Lanka, Daily Price Reports (https://www.cbsl.gov.lk).
+Code: MIT (see [LICENSE](LICENSE)). Data: see DATA_CARD.md (to be added) for source terms and attribution.

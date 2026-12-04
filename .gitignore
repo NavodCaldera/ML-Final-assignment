@@ -3,14 +3,20 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv/
 venv/
 env/
 
-# Raw downloads (CBSL PDFs are re-downloadable with scripts/01_download_reports.py)
-data/raw/
+# Model training side-files (CatBoost writes logs here by default)
+catboost_info/
+
+# Submission ZIP is built locally by scripts/make_zip.py
+dist/
+*.zip
 
 # Logs and temporary files
 *.log
@@ -18,8 +24,9 @@ tmp/
 .DS_Store
 Thumbs.db
 
-# Secrets
+# Secrets (API tokens for Kaggle / Hugging Face must never be committed)
 .env
+kaggle.json
 
 # Course brief (kept locally, not published)
 Assessment_Guidelines.pdf

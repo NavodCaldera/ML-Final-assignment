@@ -1,0 +1,15 @@
+# Tool configuration only (this project is run as scripts / modules, not installed as a package).
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+# E/F = pycodestyle errors + pyflakes, I = import order, B = common bug patterns, UP = modern syntax
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+# Lets tests import `src...` and `app...` from the project root.
+pythonpath = ["."]
+testpaths = ["tests"]
