@@ -16,7 +16,17 @@ import sys
 
 import pandas as pd
 
-from src.config import DISTRICT_NAMES
+from src.config import (
+    CATEGORICAL_FEATURES,
+    DATASET_PATH,
+    DISTRICT_NAMES,
+    ID_COLUMNS,
+    MODEL_START_YEAR,
+    NUMERIC_FEATURES,
+    PIPELINE_FEATURES,
+    POST_HARVEST_COLUMNS,
+    TARGET,
+)
 
 YIELD_RANGE_KG_HA = (1000.0, 7000.0)  # plausible paddy yields in Sri Lanka; outside this range = check by hand
 
@@ -74,6 +84,63 @@ def check_dcs(dcs: pd.DataFrame) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def check_dataset(ds: pd.DataFrame) -> tuple[list[str], list[str]]:
+    """Checks on the final dataset (data/processed/paddy_district_season.csv). Returns (errors, warnings)."""
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    # 1. Columns: everything the models need must exist (rain_anomaly_pct is added later, inside the pipeline).
+    needed = ID_COLUMNS + [TARGET] + CATEGORICAL_FEATURES + NUMERIC_FEATURES + POST_HARVEST_COLUMNS
+    missing_cols = sorted(set(needed) - set(ds.columns))
+    if missing_cols:
+        errors.append(f"missing columns: {missing_cols}")
+        return errors, warnings
+
+    # 2. Leakage guard: post-harvest columns and the target must never be features.
+    features = set(CATEGORICAL_FEATURES + NUMERIC_FEATURES + PIPELINE_FEATURES)
+    leaks = features & set(POST_HARVEST_COLUMNS + [TARGET])
+    if leaks:
+        errors.append(f"post-harvest or target columns used as features: {sorted(leaks)}")
+
+    # 3. One row per district, season and year; all 25 districts.
+    if ds.duplicated(ID_COLUMNS).any():
+        errors.append(f"{int(ds.duplicated(ID_COLUMNS).sum())} duplicate district-season-year rows")
+    if set(ds["district"]) != set(DISTRICT_NAMES):
+        errors.append("district names differ from src.config.DISTRICT_NAMES")
+
+    # 4. Target range (flag only).
+    lo, hi = YIELD_RANGE_KG_HA
+    odd = ds[(ds[TARGET] < lo) | (ds[TARGET] > hi)]
+    if len(odd):
+        warnings.append(f"{len(odd)} yields outside {lo:.0f}-{hi:.0f} kg/ha (kept)")
+
+    # 5. Lag features really are last year's value: recompute them independently and compare.
+    prev = ds[ID_COLUMNS + [TARGET]].copy()
+    prev["season_year"] += 1
+    joined = ds.merge(prev.rename(columns={TARGET: "_expected"}), on=ID_COLUMNS, how="left")
+    mismatch = ~((joined["prev_same_season_yield"] == joined["_expected"])
+                 | (joined["prev_same_season_yield"].isna() & joined["_expected"].isna()))  # fmt: skip
+    if mismatch.any():
+        errors.append(f"prev_same_season_yield is not last year's yield in {int(mismatch.sum())} rows")
+
+    # 6. Shares are proportions.
+    for col in ["share_major_irrigation", "share_minor_irrigation", "share_rainfed"]:
+        bad = ds[col].dropna()
+        if ((bad < -1e-6) | (bad > 1 + 1e-6)).any():
+            errors.append(f"{col} has values outside 0-1")
+
+    # 7. Weather aggregates exist only for complete 6-month windows.
+    if "weather_months" in ds.columns:
+        incomplete = ds["weather_months"].fillna(0) < 6
+        if ds.loc[incomplete, "rain_total_mm"].notna().any():
+            errors.append("weather aggregates present for an incomplete season window")
+        model_rows = ds[(ds["season_year"] >= MODEL_START_YEAR) & ds[TARGET].notna()]
+        n_missing_weather = int(model_rows["rain_total_mm"].isna().sum())
+        if n_missing_weather:
+            warnings.append(f"{n_missing_weather} modelling rows have no weather")
+    return errors, warnings
+
+
 def missing_summary(df: pd.DataFrame) -> pd.DataFrame:
     """Number and share of missing values per column."""
     n = df.isna().sum()
@@ -97,6 +164,11 @@ def main() -> int:
     districts = dcs[dcs["area_type"] == "district"]
     print("\nMissing values (district rows):")
     print(missing_summary(districts).to_string())
+
+    if DATASET_PATH.exists():
+        ds_errors, ds_warnings = check_dataset(pd.read_csv(DATASET_PATH))
+        report(ds_errors, ds_warnings, "Final dataset")
+        errors += ds_errors
     return 1 if errors else 0
 
 

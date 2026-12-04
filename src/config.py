@@ -136,3 +136,51 @@ NASA_POWER_PARAMETERS = [
 ]
 NASA_POWER_START_YEAR = 1981  # first year POWER meteorology is available
 HTTP_USER_AGENT = "PaddyCast-LK student project (python-requests)"
+
+# --------------------------------------------------------------------------------------------------------------
+# Modelling columns
+# --------------------------------------------------------------------------------------------------------------
+TARGET = "yield_kg_per_ha"
+ID_COLUMNS = ["district", "season", "season_year"]
+
+# Known only AFTER the harvest, so using them to predict yield would be leakage (production = area x yield).
+# They are kept in the published CSV for transparency but must never appear in the feature lists below.
+POST_HARVEST_COLUMNS = ["harvested_extent_ha", "production_mt"]
+
+CATEGORICAL_FEATURES = ["district", "season", "agro_zone"]
+NUMERIC_FEATURES = [
+    # trend
+    "season_year",
+    # planting-time information from DCS (known when the crop is sown)
+    "log_sown_extent",
+    "sown_change_ratio",
+    "share_major_irrigation",
+    "share_minor_irrigation",
+    "scheme_areas_in_district",
+    # yields of EARLIER seasons
+    "prev_same_season_yield",
+    "prev_season_yield",
+    "rolling3_same_season_yield",
+    # weather during the season (NASA POWER)
+    "rain_total_mm",
+    "rain_early_mm",
+    "rain_mid_mm",
+    "rain_late_mm",
+    "dry_months",
+    "t2m_mean_c",
+    "t2m_max_mean_c",
+    "t2m_min_mean_c",
+    "rh2m_mean_pct",
+    "solar_mean_mj_m2_day",
+    "ws2m_mean_m_s",
+]
+# Added inside the model pipeline (fitted on training years only, see src/models/features.py).
+PIPELINE_FEATURES = ["rain_anomaly_pct"]
+
+# First season_year used for modelling: the irrigation breakdown starts in 1983/84 and weather in 1981, so from
+# 1984 every feature group exists. Earlier rows stay in the published dataset.
+MODEL_START_YEAR = 1984
+
+# Time-based split by season_year (no shuffling): about 70 / 15 / 15 percent of the modelling rows.
+TRAIN_END_YEAR = 2013  # train:      1984-2013
+VAL_END_YEAR = 2019  # validation: 2014-2019 (model selection and tuning checks); test: 2020 onwards
