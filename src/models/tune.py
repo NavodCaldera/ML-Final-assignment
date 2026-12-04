@@ -27,12 +27,12 @@ matplotlib.use("Agg")  # draw to files only: no GUI windows (GUI backends also b
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np
 import optuna
-from catboost import CatBoostRegressor
 from lightgbm import LGBMRegressor
 from sklearn.ensemble import RandomForestRegressor
 from xgboost import XGBRegressor
 
 from src.config import CATEGORICAL_FEATURES, FIGURES_DIR, MODELS_DIR, RANDOM_STATE
+from src.models.estimators import SklearnCatBoostRegressor
 from src.models.features import load_model_data, make_tree_pipeline, time_split, xy, year_folds
 from src.plot_style import apply_style
 
@@ -126,9 +126,10 @@ def make_model(name: str, params: dict):
     if name == "catboost":
         # one_hot_max_size=30: with only 25 districts, CatBoost's native one-hot handling of categories is ~8x faster
         # here than its target statistics. boosting_type="Plain" is the standard (non-ordered) boosting scheme.
-        est = CatBoostRegressor(**params, loss_function="RMSE", cat_features=CATEGORICAL_FEATURES, one_hot_max_size=30,
-                                boosting_type="Plain", random_seed=RANDOM_STATE, verbose=0,
-                                allow_writing_files=False, thread_count=4)  # fmt: skip
+        # SklearnCatBoostRegressor = CatBoostRegressor that scikit-learn's clone() can copy (src/models/estimators.py)
+        est = SklearnCatBoostRegressor(**params, loss_function="RMSE", cat_features=CATEGORICAL_FEATURES,
+                                       one_hot_max_size=30, boosting_type="Plain", random_seed=RANDOM_STATE,
+                                       verbose=0, allow_writing_files=False, thread_count=4)  # fmt: skip
         return make_tree_pipeline(est, mode="string")
     if name == "xgboost":
         est = XGBRegressor(**params, tree_method="hist", enable_categorical=True, max_cat_to_onehot=30,

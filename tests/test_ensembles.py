@@ -58,3 +58,16 @@ def test_prediction_is_the_meta_models_weighted_sum():
     manual = intercept + sum(weights[name] * est.predict(X) for name, est in fitted.items())
     assert np.allclose(model.predict(X), manual)
     assert weights["linear"] > 0.5  # the member that really explains y gets most of the weight
+
+
+def test_catboost_member_can_be_cloned():
+    """VotingRegressor and the stacking class clone their members; plain CatBoostRegressor fails that check."""
+    from sklearn.base import clone
+
+    from src.models.tune import make_model
+
+    params = {"iterations": 20, "learning_rate": 0.1, "depth": 3, "l2_leaf_reg": 3.0, "random_strength": 0.0,
+              "bagging_temperature": 0.0}  # fmt: skip
+    model = make_model("catboost", params)
+    copy = clone(model)
+    assert copy is not model and copy[-1].get_params()["iterations"] == 20
