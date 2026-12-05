@@ -13,20 +13,20 @@
     },
     "n_trials": 60,
     "cv": "GroupKFold(5) on dup_group, train rows only, pooled RMSE of log price",
-    "n_train_rows": 1910,
+    "n_train_rows": 1977,
     "best_params": {
-      "n_estimators": 702,
-      "learning_rate": 0.036020940691253896,
-      "num_leaves": 4,
-      "min_child_samples": 28,
-      "subsample": 0.9781208140286112,
-      "colsample_bytree": 0.9267843294864122,
-      "reg_lambda": 0.0017704970986895028,
-      "min_data_per_group": 65,
-      "cat_smooth": 6.9217169241664696
+      "n_estimators": 601,
+      "learning_rate": 0.013674632479987224,
+      "num_leaves": 26,
+      "min_child_samples": 25,
+      "subsample": 0.8249386200863624,
+      "colsample_bytree": 0.7560680224718564,
+      "reg_lambda": 0.0023227286464615393,
+      "min_data_per_group": 77,
+      "cat_smooth": 30.09700606214735
     },
-    "best_cv_rmse": 0.09875972730681083,
-    "seconds": 96.3
+    "best_cv_rmse": 0.12077744171654799,
+    "seconds": 184.2
   },
   "catboost": {
     "search_space": {
@@ -39,16 +39,16 @@
     },
     "n_trials": 40,
     "cv": "GroupKFold(5) on dup_group, train rows only, pooled RMSE of log price",
-    "n_train_rows": 1910,
+    "n_train_rows": 1977,
     "best_params": {
-      "iterations": 690,
-      "learning_rate": 0.04082979231576303,
-      "depth": 4,
-      "l2_leaf_reg": 1.4202590476858723,
-      "random_strength": 0.5822783609985509,
-      "bagging_temperature": 0.7213622212376758
+      "iterations": 464,
+      "learning_rate": 0.028376168940443137,
+      "depth": 8,
+      "l2_leaf_reg": 1.1053712336346198,
+      "random_strength": 0.6597073046196401,
+      "bagging_temperature": 0.5719842116212973
     },
-    "best_cv_rmse": 0.09864494751000841,
-    "seconds": 1004.4
+    "best_cv_rmse": 0.11558435048716638,
+    "seconds": 1756.2
   }
 }
