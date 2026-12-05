@@ -217,23 +217,20 @@ def crawl(cap: int | None, delay_s: float = DELAY_S, max_delay_s: float | None =
 
 
 def parsed_rows() -> list[dict]:
-    """Rows from every cached ikman ad listed in the manifest (used by src.data.parse_listings)."""
-    manifest_path = RAW_DIR / MANIFEST
-    if not manifest_path.exists():
-        return []
+    """Rows from every cached ikman ad page (used by src.data.parse_listings), whether or not its model has finished
+    crawling; the model comes from the page's brand and model fields."""
+    from src.data.parse_listings import CATEGORY_OF, model_key_for
+
     rows = []
-    for key, info in json.loads(manifest_path.read_text(encoding="utf-8")).items():
-        for url in info["urls"]:
-            path = cache_path(url, RAW_DIR)
-            if not path.exists():
-                continue
-            row = parse_detail_page(path.read_text(encoding="utf-8"), url)
-            if row is None:
-                continue
-            row["model_key"] = key
-            row["body_category"] = info["category"]
-            row["scraped_at"] = datetime.fromtimestamp(path.stat().st_mtime, UTC).date().isoformat()
-            rows.append(row)
+    for path in sorted(RAW_DIR.glob("*.html")):
+        row = parse_detail_page(path.read_text(encoding="utf-8"), path.name)
+        key = row and model_key_for(row["make"], row["model_raw"])
+        if not key:
+            continue
+        row["model_key"] = key
+        row["body_category"] = CATEGORY_OF[key]
+        row["scraped_at"] = datetime.fromtimestamp(path.stat().st_mtime, UTC).date().isoformat()
+        rows.append(row)
     return rows
 
 

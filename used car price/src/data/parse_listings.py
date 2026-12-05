@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 import pandas as pd
 from bs4 import BeautifulSoup
 
-from src.config import INTERIM_DIR, RAW_DIR
+from src.config import INTERIM_DIR, MODELS, RAW_DIR
 from src.data.scrape_riyasewana import MANIFEST, cache_path
 
 SOURCE = "riyasewana"
@@ -95,6 +95,31 @@ def source_id(url: str) -> str:
 
 def listing_id(source: str, site_id: str) -> str:
     return hashlib.sha256(f"{source}:{site_id}".encode()).hexdigest()
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+
+
+CATEGORY_OF = {f"{make}/{model}": category for category, make, model in MODELS}
+
+
+def model_key_for(make: str, model_raw: str) -> str | None:
+    """Canonical model key (e.g. toyota/axio) from a page's make and model, or None if outside the scope.
+
+    The model slug must appear in the model name; when several do ("Corolla Axio"), the later one names the model.
+    """
+    make_s, name = _squash(make), _squash(model_raw)
+    best, best_pos = None, -1
+    for key in CATEGORY_OF:
+        key_make, key_model = key.split("/")
+        pos = name.find(_squash(key_model))
+        if _squash(key_make) == make_s and pos > best_pos:
+            best, best_pos = key, pos
+    return best
+
+
+_CANONICAL_RE = re.compile(r'<link rel="canonical" href="([^"]+)"')
 
 
 # --- Page parser -----------------------------------------------------------------------------------------------------
@@ -172,35 +197,41 @@ def parse_detail_page(html: str, url: str) -> dict | None:
     }
 
 
-def main() -> None:
-    manifest = json.loads((RAW_DIR / MANIFEST).read_text(encoding="utf-8"))
+def riyasewana_rows() -> tuple[list[dict], int]:
+    """Rows from every cached riyasewana listing page (search pages are skipped), whether or not its model has
+    finished crawling. The model comes from the manifest when the page is listed there, else from the page."""
+    manifest_path = RAW_DIR / MANIFEST
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    key_of = {cache_path(u, RAW_DIR).name: key for key, info in manifest.items() for u in info["urls"]}
     rows, skipped = [], 0
-    for key, info in manifest.items():
-        make_slug, model_slug = key.split("/")
-        for url in info["urls"]:
-            path = cache_path(url, RAW_DIR)
-            if not path.exists():
-                skipped += 1
-                continue
-            row = parse_detail_page(path.read_text(encoding="utf-8"), url)
-            if row is None:
-                skipped += 1
-                continue
-            row["model_key"] = key  # canonical model from the search page we came from
-            row["body_category"] = info["category"]
-            row["scraped_at"] = datetime.fromtimestamp(path.stat().st_mtime, UTC).date().isoformat()
-            rows.append(row)
+    for path in sorted(RAW_DIR.glob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        match = _CANONICAL_RE.search(html)
+        if not match or "/buy/" not in match.group(1):
+            continue  # a search page
+        row = parse_detail_page(html, match.group(1))
+        key = key_of.get(path.name) or (row and model_key_for(row["make"], row["model_raw"]))
+        if row is None or key is None:
+            skipped += 1
+            continue
+        row["model_key"] = key
+        row["body_category"] = CATEGORY_OF[key]
+        row["scraped_at"] = datetime.fromtimestamp(path.stat().st_mtime, UTC).date().isoformat()
+        rows.append(row)
+    return rows, skipped
 
+
+def main() -> None:
     from src.data.scrape_ikman import parsed_rows as ikman_rows  # second source (D25); imported here to avoid a cycle
 
+    rows, skipped = riyasewana_rows()
     ikman = ikman_rows()
-    rows += ikman
-    df = pd.DataFrame(rows).drop_duplicates("listing_id")
+    df = pd.DataFrame(rows + ikman).drop_duplicates("listing_id")
     INTERIM_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_PATH, index=False)
     print(
-        f"{len(df)} listings parsed ({len(ikman)} from ikman; {skipped} riyasewana pages missing or not listings)"
-        f" -> {OUT_PATH}"
+        f"{len(df)} listings parsed ({len(rows)} riyasewana, {len(ikman)} ikman; {skipped} pages not listings or"
+        f" outside the model list) -> {OUT_PATH}"
     )
 
 

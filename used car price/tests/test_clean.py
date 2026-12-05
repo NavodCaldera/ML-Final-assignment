@@ -189,3 +189,27 @@ def test_placeholder_mileage_becomes_missing_for_older_cars(specs):
     kept, reasons = clean.clean(df, specs)
     assert kept["mileage_km"].isna().tolist() == [True, False, False]
     assert reasons["mileage_set_missing"] == 1
+
+
+# --- model key from the page (used when a page is not yet in a manifest) --------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("make", "model_raw", "key"),
+    [
+        ("Toyota", "Vitz", "toyota/vitz"),
+        ("Toyota", "Corolla Axio", "toyota/axio"),
+        ("Toyota", "Corolla", "toyota/corolla"),
+        ("Suzuki", "Wagon R Stingray", "suzuki/wagon-r"),
+        ("Suzuki", "WagonR FX", "suzuki/wagon-r"),
+        ("Toyota", "C-HR", "toyota/c-hr"),
+        ("Nissan", "X-Trail", "nissan/x-trail"),
+        ("Honda", "Fit Shuttle", "honda/fit"),
+        ("Toyota", "Land Cruiser", None),
+        ("Honda", "Vitz", None),
+    ],
+)
+def test_model_key_for(make, model_raw, key):
+    from src.data.parse_listings import model_key_for
+
+    assert model_key_for(make, model_raw) == key
