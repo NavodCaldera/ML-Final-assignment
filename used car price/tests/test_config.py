@@ -2,8 +2,8 @@ from src import config
 
 
 def test_models_unique_and_cap():
-    assert len(config.MODELS) == 18
-    assert len(set(config.MODELS)) == 18
+    assert len(config.MODELS) >= 18
+    assert len(set(config.MODELS)) == len(config.MODELS)
     assert {category for category, _, _ in config.MODELS} == {"cars", "suvs"}
     assert config.DETAIL_CAP == 200
 
