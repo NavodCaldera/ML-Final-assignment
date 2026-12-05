@@ -43,6 +43,15 @@ MODELS: list[tuple[str, str, str]] = [
     ("suvs", "toyota", "raize"),
     ("suvs", "toyota", "c-hr"),
     ("suvs", "nissan", "x-trail"),
+    # D35: models with 100+ used listings on ikman, added at the user's request
+    ("cars", "nissan", "sunny"),
+    ("cars", "nissan", "dayz"),
+    ("cars", "toyota", "roomy"),
+    ("cars", "daihatsu", "mira"),
+    ("suvs", "toyota", "taisor"),
+    ("suvs", "toyota", "prado"),
+    ("suvs", "land-rover", "defender"),
+    ("cars", "mitsubishi", "lancer"),  # D39
 ]
 
 # --- Cleaning bounds (PLAN section 7) ---

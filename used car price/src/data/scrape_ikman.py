@@ -192,13 +192,17 @@ def collect_model_slugs(
     return found if cap is None else found[:cap]
 
 
-def crawl(cap: int | None, delay_s: float = DELAY_S, max_delay_s: float | None = None) -> Path:
+def crawl(
+    cap: int | None, delay_s: float = DELAY_S, max_delay_s: float | None = None, models: list[str] | None = None
+) -> Path:
     session = make_session()
     manifest_path = RAW_DIR / MANIFEST
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     tracker = GoneTracker()
-    for category, make, model in MODELS:
+    chosen = [m for m in MODELS if not models or f"{m[1]}/{m[2]}" in models]
+    chosen.sort(key=lambda m: models.index(f"{m[1]}/{m[2]}") if models else 0)
+    for category, make, model in chosen:
         key = f"{make}/{model}"
         slugs = collect_model_slugs(make, SLUGS.get(key, [model]), cap, session, delay_s, max_delay_s)
         urls = [detail_url(s) for s in slugs if allowed_by_robots(detail_url(s))]
@@ -238,12 +242,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cap", type=int, default=None, help="max ads per model (default: all)")
     parser.add_argument("--delay", type=float, default=DELAY_S, help="minimum seconds between requests")
+    parser.add_argument("--models", nargs="*", help="make/model keys, crawled in the order given (default: all)")
     parser.add_argument("--max-delay", type=float, default=None, help="random wait between --delay and this")
     args = parser.parse_args()
     if args.delay < DELAY_S:
         parser.error(f"--delay must be at least {DELAY_S} s")
     try:
-        print(f"manifest -> {crawl(args.cap, args.delay, args.max_delay)}")
+        print(f"manifest -> {crawl(args.cap, args.delay, args.max_delay, args.models)}")
     except ScrapeBlocked as err:
         print(f"STOPPED: ikman refused a request ({err}). Not retrying; report to the user.")
         raise SystemExit(2) from err
