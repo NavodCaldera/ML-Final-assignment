@@ -1,0 +1,59 @@
+{
+  "target": "yield_kg_per_ha",
+  "categorical": [
+    "district",
+    "season",
+    "agro_zone"
+  ],
+  "numeric": [
+    "season_year",
+    "log_sown_extent",
+    "sown_change_ratio",
+    "share_major_irrigation",
+    "share_minor_irrigation",
+    "scheme_areas_in_district",
+    "prev_same_season_yield",
+    "prev_season_yield",
+    "rolling3_same_season_yield",
+    "rain_total_mm",
+    "rain_early_mm",
+    "rain_mid_mm",
+    "rain_late_mm",
+    "dry_months",
+    "t2m_mean_c",
+    "t2m_max_mean_c",
+    "t2m_min_mean_c",
+    "rh2m_mean_pct",
+    "solar_mean_mj_m2_day",
+    "ws2m_mean_m_s"
+  ],
+  "added_in_pipeline": [
+    "rain_anomaly_pct"
+  ],
+  "model_input_order": [
+    "district",
+    "season",
+    "agro_zone",
+    "season_year",
+    "log_sown_extent",
+    "sown_change_ratio",
+    "share_major_irrigation",
+    "share_minor_irrigation",
+    "scheme_areas_in_district",
+    "prev_same_season_yield",
+    "prev_season_yield",
+    "rolling3_same_season_yield",
+    "rain_total_mm",
+    "rain_early_mm",
+    "rain_mid_mm",
+    "rain_late_mm",
+    "dry_months",
+    "t2m_mean_c",
+    "t2m_max_mean_c",
+    "t2m_min_mean_c",
+    "rh2m_mean_pct",
+    "solar_mean_mj_m2_day",
+    "ws2m_mean_m_s",
+    "rain_anomaly_pct"
+  ]
+}

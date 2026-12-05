@@ -34,7 +34,7 @@ gradient-boosted trees, explained with SHAP and served in a public Streamlit app
 | 3 | Merge, feature engineering, data card, Kaggle / HF metadata, tests | done |
 | 4 | EDA notebook | done |
 | 5 | Baselines (naive, Linear Regression, Decision Tree) | done |
-| 6 | Optuna tuning, stacking and voting ensembles, final model | todo |
+| 6 | Optuna tuning, stacking and voting ensembles, final model | done |
 | 7 | SHAP global and local explanations | todo |
 | 8 | Streamlit app + tests | todo |
 | 9 | Deployment preparation | todo |

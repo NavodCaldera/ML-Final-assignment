@@ -21,9 +21,10 @@ matplotlib.use("Agg")  # draw to files only: no GUI windows (GUI backends also b
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np
 import pandas as pd
+from matplotlib.patches import Patch
 from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error, mean_squared_error, r2_score
 
-from src.plot_style import BLUE, INK_SECONDARY, NEUTRAL, ORANGE, SEASON_COLORS, apply_style
+from src.plot_style import BLUE, INK, INK_SECONDARY, NEUTRAL, ORANGE, SEASON_COLORS, apply_style
 
 
 def regression_metrics(y_true, y_pred) -> dict[str, float]:
@@ -61,20 +62,44 @@ def save_json(obj, path: Path) -> None:
 # ----------------------------------------------------------------------------------------------------------------
 # Plots
 # ----------------------------------------------------------------------------------------------------------------
-def plot_model_comparison(table: pd.DataFrame, highlight: str, title: str, path: Path) -> None:
-    """Horizontal bars of RMSE per model; the chosen model in blue, the rest grey, value labels on the bars."""
+# Readable model names for figures and tables.
+MODEL_LABELS = {
+    "naive": "Naive (same season last year)",
+    "linear_regression": "Linear regression",
+    "decision_tree": "Decision tree",
+    "random_forest": "Random forest",
+    "xgboost": "XGBoost",
+    "lightgbm": "LightGBM",
+    "catboost": "CatBoost",
+    "voting_equal": "Voting (equal weights)",
+    "voting_weighted": "Voting (CV weights)",
+    "stacking": "Stacking (4 models)",
+    "stacking_without_xgboost": "Stacking (without XGBoost)",
+}
+
+
+def label(name: str) -> str:
+    return MODEL_LABELS.get(name, name)
+
+
+def plot_model_comparison(table: pd.DataFrame, highlight: str, title: str, path: Path,
+                          baselines: tuple[str, ...] = ()) -> None:  # fmt: skip
+    """Horizontal bars of RMSE per model: the chosen model blue, baselines orange, other candidates grey."""
     apply_style()
     t = table.sort_values("rmse", ascending=False)
-    fig, ax = plt.subplots(figsize=(7, 0.42 * len(t) + 1.2))
-    colors = [BLUE if name == highlight else NEUTRAL for name in t.index]
-    bars = ax.barh(t.index, t["rmse"], color=colors, height=0.6)
+    fig, ax = plt.subplots(figsize=(7.5, 0.42 * len(t) + 1.4))
+    colors = [BLUE if n == highlight else ORANGE if n in baselines else NEUTRAL for n in t.index]
+    bars = ax.barh([label(n) for n in t.index], t["rmse"], color=colors, height=0.6)
     for bar, value in zip(bars, t["rmse"], strict=True):
         ax.text(bar.get_width() + t["rmse"].max() * 0.01, bar.get_y() + bar.get_height() / 2, f"{value:.0f}",
                 va="center", fontsize=9, color=INK_SECONDARY)  # fmt: skip
+    handles = [Patch(color=BLUE, label="chosen model"), Patch(color=ORANGE, label="baseline"),
+               Patch(color=NEUTRAL, label="other tuned model / ensemble")]  # fmt: skip
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.4, -0.1), ncols=3, frameon=False)
     ax.set_xlabel("RMSE (kg/ha), lower is better")
     ax.grid(axis="y", visible=False)
     ax.set_title(title)
-    fig.savefig(path)
+    fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -85,6 +110,10 @@ def plot_pred_vs_actual(df: pd.DataFrame, pred_col: str, title: str, path: Path)
     for season, grp in df.groupby("season"):
         ax.scatter(grp["yield_kg_per_ha"], grp[pred_col], s=18, alpha=0.75, color=SEASON_COLORS[season],
                    label=season, edgecolors="white", linewidths=0.5)  # fmt: skip
+    if "fertilizer_policy_shock" in df:  # ring the crisis seasons: they explain most of the large misses
+        shock = df[df["fertilizer_policy_shock"] == 1]
+        ax.scatter(shock["yield_kg_per_ha"], shock[pred_col], s=46, facecolors="none", edgecolors=INK,
+                   linewidths=0.9, label="fertilizer-crisis season")  # fmt: skip
     lo = min(df["yield_kg_per_ha"].min(), df[pred_col].min()) * 0.95
     hi = max(df["yield_kg_per_ha"].max(), df[pred_col].max()) * 1.05
     ax.plot([lo, hi], [lo, hi], color=INK_SECONDARY, linewidth=1, linestyle="--", label="perfect prediction")
