@@ -1,6 +1,6 @@
 {
   "title": "Sri Lanka Used Car Asking Prices 2026",
-  "id": "USERNAME/sri-lanka-used-car-prices",
+  "id": "navodcaldera/sri-lanka-used-car-prices",
   "subtitle": "Facts-only used passenger car listings from riyasewana.com, with a gazette excise estimate",
   "description": "One row per used passenger car advertised for sale in Sri Lanka on riyasewana.com in 2026, after vehicle imports reopened in February 2025: make, model, year, mileage, engine cc, fuel, gearbox, registration status, town, asking price (LKR), keyword flags for seller claims (unverified), an excise estimate from the 2025 gazette schedule, a duplicate-group ID and a grouped train / validation / test split. Structured facts only: no ad titles, descriptions, photos, seller data or URLs; listing IDs are hashed. See DATA_CARD.md for the collection method, column dictionary, cleaning, row counts and known limitations.\n\nLicence: CC BY-NC-SA 4.0 for the compilation and derived columns; credit riyasewana.com as the original source. Takedown requests: open an issue on the GitHub repository.\n\nCode and full documentation: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price",
   "isPrivate": false,

@@ -104,14 +104,14 @@ python -m src.data.package_dataset
 
 1. On https://www.kaggle.com, go to **Settings → API → Create New Token**. This downloads `kaggle.json`; move it to
    `C:\Users\<you>\.kaggle\kaggle.json`. It is a secret: never commit it, and `.gitignore` already blocks it.
-2. In `kaggle/dataset-metadata.json`, replace `USERNAME` with your Kaggle username.
+2. `kaggle/dataset-metadata.json` already holds the Kaggle username (`navodcaldera`).
 3. Run:
    ```bash
    pip install kaggle
    python -m src.data.package_dataset
    kaggle datasets create -p dist/kaggle --public
    ```
-4. The dataset appears at `https://www.kaggle.com/datasets/<your-kaggle-username>/sri-lanka-used-car-prices`.
+4. The dataset appears at `https://www.kaggle.com/datasets/navodcaldera/sri-lanka-used-car-prices`.
    On the dataset page, check that the licence shows **CC BY-NC-SA 4.0**.
 
 ### Hugging Face
