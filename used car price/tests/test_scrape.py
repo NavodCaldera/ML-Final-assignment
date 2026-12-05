@@ -79,3 +79,16 @@ def test_many_gone_in_a_row_counts_as_blocked():
 def test_never_requests_disallowed_paths(tmp_path):
     with pytest.raises(ValueError):
         sr.fetch_cached("https://riyasewana.com/get-phone.php?id=1", tmp_path, _session(), delay_s=0)
+
+
+def test_crawl_passes_the_delay_to_every_fetch(monkeypatch, tmp_path):
+    seen = []
+
+    def fake_fetch(url, cache_dir, session, delay_s=0.0):
+        seen.append(delay_s)
+        return "<html></html>"
+
+    monkeypatch.setattr(sr, "fetch_cached", fake_fetch)
+    monkeypatch.setattr(sr, "RAW_DIR", tmp_path)
+    sr.crawl([("cars", "toyota", "aqua")], cap=5, delay_s=7.5)
+    assert seen and set(seen) == {7.5}

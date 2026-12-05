@@ -133,14 +133,16 @@ def make_session() -> requests.Session:
     return session
 
 
-def collect_model_urls(category: str, make: str, model: str, cap: int, session: requests.Session) -> dict:
+def collect_model_urls(
+    category: str, make: str, model: str, cap: int, session: requests.Session, delay_s: float = DELAY_S
+) -> dict:
     """Walk the search pages of one model until `cap` unique listing URLs are found or no new ones appear."""
     urls: list[str] = []
     total = None
     page = 1
     while len(urls) < cap:
         page_total, page_urls = parse_search_page(fetch_cached(search_url(category, make, model, page), RAW_DIR,
-                                                                session))
+                                                                session, delay_s))
         total = total if total is not None else page_total
         new = [u for u in page_urls if u not in urls]
         if not new:
@@ -150,19 +152,19 @@ def collect_model_urls(category: str, make: str, model: str, cap: int, session: 
     return {"category": category, "total": total, "pages": page, "urls": urls[:cap]}
 
 
-def crawl(models=MODELS, cap: int = DETAIL_CAP) -> Path:
+def crawl(models=MODELS, cap: int = DETAIL_CAP, delay_s: float = DELAY_S) -> Path:
     session = make_session()
     manifest_path = RAW_DIR / MANIFEST
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
 
     for category, make, model in models:
         key = f"{make}/{model}"
-        info = collect_model_urls(category, make, model, cap, session)
+        info = collect_model_urls(category, make, model, cap, session, delay_s)
         gone = []
         tracker = GoneTracker()
         for i, url in enumerate(info["urls"], start=1):
             try:
-                fetch_cached(url, RAW_DIR, session)
+                fetch_cached(url, RAW_DIR, session, delay_s)
                 tracker.ok()
             except ListingGone:
                 gone.append(url)
@@ -183,10 +185,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cap", type=int, default=DETAIL_CAP, help="newest listings to fetch per model")
     parser.add_argument("--models", nargs="*", help="make/model keys, e.g. toyota/aqua (default: all)")
+    parser.add_argument("--delay", type=float, default=DELAY_S, help="seconds between requests (minimum 3)")
     args = parser.parse_args()
+    if args.delay < DELAY_S:
+        parser.error(f"--delay must be at least {DELAY_S} seconds")
     models = [m for m in MODELS if not args.models or f"{m[1]}/{m[2]}" in args.models]
     try:
-        print(f"Manifest: {crawl(models, args.cap)}")
+        print(f"Manifest: {crawl(models, args.cap, args.delay)}")
     except ScrapeBlocked as err:
         raise SystemExit(f"STOPPED: the site blocked the scraper ({err}). Not retrying; tell the user.") from err
 
