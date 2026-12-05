@@ -37,7 +37,7 @@ gradient-boosted trees, explained with SHAP and served in a public Streamlit app
 | 6 | Optuna tuning, stacking and voting ensembles, final model | done |
 | 7 | SHAP global and local explanations | done |
 | 8 | Streamlit app + tests | done |
-| 9 | Deployment preparation | todo |
+| 9 | Deployment preparation | done |
 | 10 | README, report and slides outlines, source ZIP script | todo |
 
 ## Rules followed throughout

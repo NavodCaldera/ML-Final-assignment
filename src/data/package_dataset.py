@@ -7,7 +7,7 @@ Creates two folders:
 
 Run from the project root:
     python -m src.data.package_dataset
-Then follow the upload steps printed at the end (also in README.md).
+Then follow the upload steps printed at the end (also in docs/DEPLOYMENT.md).
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def main() -> None:
     print(f"Ready: {kaggle_dir}  and  {hf_dir}")
     if meta["id"].startswith("YOUR_KAGGLE_USERNAME"):
         print("Before the Kaggle upload: replace YOUR_KAGGLE_USERNAME in kaggle/dataset-metadata.json, then rerun.")
-    print("Kaggle:       kaggle datasets create -p dist/kaggle")
+    print("Kaggle:       kaggle datasets create -p dist/kaggle --public")
     print("Hugging Face: hf upload <hf-username>/sri-lanka-paddy-yield dist/huggingface . --repo-type dataset")
 
 
