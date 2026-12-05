@@ -118,7 +118,7 @@ def test_app_full_flow(monkeypatch, fake_dir):
     text = all_text(at)
     assert any(label in text for label in ["Suspiciously cheap", "Good deal", "Fair", "Overpriced"])
     assert "Rs." in text and "model (" in text  # SHAP lines such as "2016 model (10 years old): +Rs. 400k"
-    assert "Tax rate not verified for this car" in text  # the real tax table is empty (rates pending)
+    assert "Tax rate not verified for this car" not in text  # the real tax table covers a 1500 cc hybrid Aqua
     assert "It is not a proven causal effect." in text
     assert "riyasewana.com" in text
 
