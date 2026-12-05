@@ -191,11 +191,16 @@ def main() -> None:
             row["scraped_at"] = datetime.fromtimestamp(path.stat().st_mtime, UTC).date().isoformat()
             rows.append(row)
 
+    from src.data.scrape_ikman import parsed_rows as ikman_rows  # second source (D25); imported here to avoid a cycle
+
+    ikman = ikman_rows()
+    rows += ikman
     df = pd.DataFrame(rows).drop_duplicates("listing_id")
     INTERIM_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_PATH, index=False)
     print(
-        f"{len(df)} listings parsed from {len(manifest)} models ({skipped} pages missing or not listings) -> {OUT_PATH}"
+        f"{len(df)} listings parsed ({len(ikman)} from ikman; {skipped} riyasewana pages missing or not listings)"
+        f" -> {OUT_PATH}"
     )
 
 
