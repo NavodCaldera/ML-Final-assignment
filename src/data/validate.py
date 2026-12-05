@@ -27,6 +27,7 @@ from src.config import (
     POST_HARVEST_COLUMNS,
     TARGET,
 )
+from src.data.build_dataset import production_reliability
 
 YIELD_RANGE_KG_HA = (1000.0, 7000.0)  # plausible paddy yields in Sri Lanka; outside this range = check by hand
 
@@ -62,16 +63,19 @@ def check_dcs(dcs: pd.DataFrame) -> tuple[list[str], list[str]]:
         warnings.append(f"harvested > sown: {r['district']} {r['season']} {r['season_label']} "
                         f"({r['harvested_extent_ha']:.0f} > {r['sown_extent_ha']:.0f} ha)")  # fmt: skip
 
-    # 5. DCS computes production = NET harvested extent x average yield, but the tables give GROSS extents (net
-    #    excludes bunds and channels), so production / (gross harvested x yield) should sit near 0.88. Rows far
-    #    from that are listed as a count only: production is kept as published and is never a model feature.
-    both = districts.dropna(subset=["production_mt", "harvested_extent_ha", "yield_kg_per_ha"])
-    both = both[both["production_mt"] > 0]
-    ratio = both["production_mt"] / (both["harvested_extent_ha"] * both["yield_kg_per_ha"] / 1000.0)
-    far = both[(ratio < 0.6) | (ratio > 1.1)]
-    warnings.append(f"production / (harvested x yield): median {ratio.median():.3f}, middle 50% "
-                    f"{ratio.quantile(0.25):.2f}-{ratio.quantile(0.75):.2f} over {len(both)} rows; "
-                    f"{len(far)} rows outside 0.6-1.1 (kept as published)")  # fmt: skip
+    # 5. Production should match NET harvested extent x yield (about 0.88 x the gross extent in the tables). Whole
+    #    Maha seasons whose district figures belong to other districts are reported, using the same rule as the
+    #    production_reliable column. Production is kept as published and is never a model feature.
+    has_production = districts["production_mt"] > 0
+    bad = has_production & ~production_reliability(districts)
+    season = [districts["season"], districts["season_year"]]
+    bad_per_season = bad.groupby(season).sum()
+    whole = bad_per_season[(bad_per_season > 0) & (bad_per_season == has_production.groupby(season).sum())]
+    seasons = ", ".join(f"{s} {y}" for s, y in whole.index)
+    warnings.append(f"production_mt does not match harvested x yield in {int(bad.sum())} of "
+                    f"{int(has_production.sum())} district rows: {len(whole)} whole seasons ({seasons}) and "
+                    f"{int(bad.sum() - whole.sum())} other rows (flagged as production_reliable = False, kept as "
+                    f"published)")  # fmt: skip
 
     # 6. Districts + separately reported scheme areas should add up to the national sown extent.
     sown = dcs.pivot_table(index=["season", "season_year"], columns="area_type", values="sown_extent_ha", aggfunc="sum")

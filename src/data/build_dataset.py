@@ -13,7 +13,8 @@ official yield is published:
     - the season's weather (observed during the season)
     - yields of EARLIER seasons
 harvested_extent_ha and production_mt are only known after harvest: they stay in the CSV for transparency but
-are never model features (src.config.POST_HARVEST_COLUMNS).
+are never model features (src.config.POST_HARVEST_COLUMNS). Nor is production_reliable, a QA flag on
+production_mt (see production_reliability).
 
 Run from the project root:
     python -m src.data.build_dataset
@@ -137,6 +138,38 @@ def merge_weather(df: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFrame:
     return df.merge(weather, on=WEATHER_KEYS, how="left")
 
 
+# production_mt / (gross harvested extent x yield) for a value that belongs to its district: about 0.88 in most
+# districts and about 0.56 in Nuwara Eliya (see production_reliability).
+PRODUCTION_RATIO_RANGE = (0.5, 1.2)
+MAX_MISMATCH_SHARE = 0.2
+
+
+def production_reliability(df: pd.DataFrame) -> pd.Series:
+    """True where production_mt can be trusted for that district and season. A QA flag, never a model feature.
+
+    DCS computes production from the NET harvested extent, while its tables give GROSS extents, so production /
+    (harvested x yield) is about 0.88 in most districts and about 0.56 in Nuwara Eliya (probably because its
+    terraced fields lose more area to bunds). But in 22 Maha seasons (1978/79-1982/83 and 2008/09-2024/25) most
+    values in the DCS production workbook match the harvested x yield of a DIFFERENT district: sorted by size, the
+    published and expected figures agree as closely as in other seasons, so the figures sit against the wrong
+    district names in the source.
+
+    A value is therefore reliable only when its own ratio lies in PRODUCTION_RATIO_RANGE AND fewer than
+    MAX_MISMATCH_SHARE of the checkable districts in that season fall outside it. A mismatched season fails as a
+    whole, because a value that belongs to another district can still match by chance. On this data the mismatched
+    seasons have at least 35% of districts outside the range and every other season at most 8%. production_mt is
+    kept as published; nothing is relabelled, because the correct order cannot be proved from the tables.
+    """
+    checkable = (df["production_mt"] > 0) & (df["harvested_extent_ha"] > 0) & (df["yield_kg_per_ha"] > 0)
+    ratio = df["production_mt"] / (df["harvested_extent_ha"] * df["yield_kg_per_ha"] / 1000.0)
+    lo, hi = PRODUCTION_RATIO_RANGE
+    outside = checkable & ~ratio.between(lo, hi)
+    season = [df["season"], df["season_year"]]
+    n_checkable = checkable.groupby(season).transform("sum").replace(0, np.nan)
+    share_outside = outside.groupby(season).transform("sum") / n_checkable
+    return (checkable & ~outside & (share_outside < MAX_MISMATCH_SHARE)).astype(bool)
+
+
 def column_order(df: pd.DataFrame, weather_cols: list[str]) -> list[str]:
     """Readable column order: identifiers, target, planting info, history, weather, flags, post-harvest."""
     first = ["district", "province", "agro_zone", "season", "season_year", "season_label", "yield_kg_per_ha"]
@@ -144,7 +177,7 @@ def column_order(df: pd.DataFrame, weather_cols: list[str]) -> list[str]:
                 "sown_rainfed_ha", "share_major_irrigation", "share_minor_irrigation", "share_rainfed"]  # fmt: skip
     history = ["prev_same_season_yield", "prev_season_yield", "rolling3_same_season_yield"]
     flags = ["scheme_areas_in_district", "fertilizer_policy_shock", "irrigation_split_ok", "yield_zero_in_source"]
-    post = ["harvested_extent_ha", "production_mt"]
+    post = ["harvested_extent_ha", "production_mt", "production_reliable"]
     cols = first + planting + history + weather_cols + flags + post
     missing = [c for c in cols if c not in df.columns]
     if missing:
@@ -159,6 +192,7 @@ def build_dataset(dcs: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFrame:
     panel = add_planting_features(panel)
     panel = add_static_info(panel)
     panel = merge_weather(panel, weather)
+    panel["production_reliable"] = production_reliability(panel)
     weather_cols = [c for c in weather.columns if c not in WEATHER_KEYS]
     panel = panel[column_order(panel, weather_cols)]
 

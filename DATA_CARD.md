@@ -1,6 +1,6 @@
 # Data Card: Sri Lanka District Paddy Yield and Seasonal Weather (1979–2026)
 
-**File:** `data/processed/paddy_district_season.csv` · **Rows:** 2,375 · **Columns:** 37 · **Districts:** 25 ·
+**File:** `data/processed/paddy_district_season.csv` · **Rows:** 2,375 · **Columns:** 38 · **Districts:** 25 ·
 **Seasons:** Maha 1978/79–2025/26 and Yala 1979–2025 · **Rows with a yield:** 2,274
 
 ## Description
@@ -41,8 +41,8 @@ work of DCS and NASA.
 2. **Missing-value codes.** "-" means *not available* in a Total column but *nil* inside an irrigation breakdown,
    for example a district with no major irrigation schemes. A breakdown is kept only when Major + Minor + Rainfed
    adds up to the Total within 2%; 99% of rows match within 0.03%. A yield of **0 kg/ha** appears in 21 war-year
-   rows even though production is positive (Ampara Yala 1990, for example, shows 37,270 ha harvested and 125,100 t
-   produced). It is therefore a "not reported" code: it is set to missing, never estimated, and
+   rows, most of which still show a positive production (Ampara Yala 1990, for example, shows 37,270 ha harvested
+   and 125,100 t produced). It is therefore a "not reported" code: it is set to missing, never estimated, and
    `yield_zero_in_source` marks those rows.
 3. **Weather** (`src/data/fetch_weather.py`). Monthly values are summed or averaged over fixed season windows:
    **Maha = October (previous year) to March**, **Yala = April to September**. A window with any month missing gets
@@ -93,7 +93,8 @@ Type: `str` text, `int` integer, `float` decimal, `bool` True/False. "Model feat
 | `irrigation_split_ok` | bool | | True when the irrigation breakdown adds up to the total | derived | no (QA) |
 | `yield_zero_in_source` | bool | | True when DCS printed a 0 yield (a "not reported" code), now missing | derived | no (QA) |
 | `harvested_extent_ha` | float | ha | Gross extent harvested. **Known only after harvest.** | DCS | **never (leakage)** |
-| `production_mt` | float | tonnes | Paddy production. **Known only after harvest.** | DCS | **never (leakage)** |
+| `production_mt` | float | tonnes | Paddy production, as published. **Known only after harvest.** Check `production_reliable` before using it for a district: in 22 Maha seasons the figures sit against the wrong districts (limitation 7). | DCS | **never (leakage)** |
+| `production_reliable` | bool | | True only when `production_mt` matches harvested extent × yield (ratio 0.5–1.2) **and** its season is not one of the 22 Maha seasons whose district figures are mismatched. False also when production or yield is missing or zero, because then it cannot be checked. | derived | **never** (QA) |
 
 The model also computes `rain_anomaly_pct`, the season's rainfall versus that district's normal for the season.
 It is computed inside the model pipeline from the *training* years only, so it is not stored in the CSV.
@@ -138,9 +139,23 @@ missing values natively; linear baselines use median imputation fitted on the tr
    the level of the districts that contain them. `scheme_areas_in_district` marks this.
 6. **Policy and economic shocks.** The 2021 agrochemical ban and the 2022 economic crisis lowered yields far more
    than weather would suggest. They are flagged but cannot be learned, because no training year is like them.
-7. **Survey estimates.** DCS yields come from crop-cutting surveys and carry sampling error. Production is computed
-   from *net* harvested extent, but the tables give *gross* extents. Production is therefore usually about 0.88 ×
-   harvested × yield, and some early rows disagree much more. Production is kept as published.
+7. **Survey estimates and mismatched production figures.** DCS yields come from crop-cutting surveys and carry
+   sampling error. DCS computes production from the *net* harvested extent, but the tables give *gross* extents, so
+   production is usually about 0.88 × harvested × yield (about 0.56 in Nuwara Eliya, probably because its terraced
+   fields lose more area to bunds).
+   - **In 22 Maha seasons (1978/79–1982/83 and 2008/09–2024/25) the district production figures in the DCS Maha
+     production workbook sit against the wrong district names.** As printed, a typical figure is off from harvested
+     extent × yield by a factor of 1.3–2.2 (the median in each season). Sorted by size, the published and the
+     expected figures agree to within 3–10%, about as closely as other seasons do as printed. Where all 25
+     districts are present (from Maha 2010/11), the totals agree too. So they are the right numbers on the wrong
+     rows. For Maha 2015/16, for example, the figure printed for Ampara, one of the largest paddy districts, is
+     36,660 t (harvested extent × yield suggests about 318,000 t), and the one printed for Kilinochchi is
+     344,770 t (about 85,000 t expected).
+   - Production is kept exactly as published, because the correct order cannot be proved from the tables.
+     `production_reliable` is False for every district in those seasons, for 3 other rows that do not match (Maha
+     1983/84 Mullaitivu and Puttalam, Maha 1984/85 Vavuniya), and wherever production or yield is missing.
+   - For district production in those seasons, use `harvested_extent_ha × yield_kg_per_ha × 0.88 / 1000` (tonnes)
+     instead. The model never uses production, so none of its results are affected.
 8. **Agro-zone labels are approximate.** Many districts span two zones.
 9. **Source data error kept as published:** Puttalam Maha 1983/84 shows a harvested extent larger than the sown
    extent.

@@ -143,9 +143,10 @@ HTTP_USER_AGENT = "PaddyCast-LK student project (python-requests)"
 TARGET = "yield_kg_per_ha"
 ID_COLUMNS = ["district", "season", "season_year"]
 
-# Known only AFTER the harvest, so using them to predict yield would be leakage (production = area x yield).
+# Known only AFTER the harvest, so using them to predict yield would be leakage (production = area x yield;
+# production_reliable is a quality flag computed from production, harvested extent and yield).
 # They are kept in the published CSV for transparency but must never appear in the feature lists below.
-POST_HARVEST_COLUMNS = ["harvested_extent_ha", "production_mt"]
+POST_HARVEST_COLUMNS = ["harvested_extent_ha", "production_mt", "production_reliable"]
 
 CATEGORICAL_FEATURES = ["district", "season", "agro_zone"]
 NUMERIC_FEATURES = [

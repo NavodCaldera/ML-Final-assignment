@@ -14,7 +14,7 @@ from src.config import (
     POST_HARVEST_COLUMNS,
     TARGET,
 )
-from src.data.build_dataset import add_history_features, chronological_index
+from src.data.build_dataset import add_history_features, chronological_index, production_reliability
 from src.data.validate import YIELD_RANGE_KG_HA, check_dataset
 
 
@@ -56,6 +56,34 @@ def test_lag_example_from_the_data(dataset):
     row = a.loc[("Maha", 2021)]
     assert row["prev_same_season_yield"] == a.loc[("Maha", 2020), TARGET]
     assert row["prev_season_yield"] == a.loc[("Yala", 2020), TARGET]
+
+
+def test_production_reliability_fails_whole_mismatched_seasons():
+    """A value counts only if it matches harvested x yield AND its season is not one whose figures look swapped."""
+    n, harvested, yld = 10, 1000.0, 4000.0
+    good = 0.88 * harvested * yld / 1000.0  # DCS production uses the net extent, about 0.88 x the gross extent
+    rows = [("Maha", 2016, good * (10 if i < 4 else 1)) for i in range(n)]  # 4 of 10 far off: season fails
+    # Yala: 0.56 (terraced hill fields, like Nuwara Eliya) is accepted; one value 10x too large is not.
+    rows += [("Yala", 2016, good * {0: 0.56 / 0.88, 1: 10}.get(i, 1)) for i in range(n)]
+    rows += [("Yala", 2016, np.nan), ("Yala", 2016, 0.0)]  # missing and zero production cannot be trusted
+    df = pd.DataFrame(rows, columns=["season", "season_year", "production_mt"])
+    df["harvested_extent_ha"], df["yield_kg_per_ha"] = harvested, yld
+    flag = production_reliability(df)
+    assert not flag[:n].any()  # the 6 matching values of the failed season are not trusted either
+    assert flag[n:].tolist() == [True, False] + [True] * (n - 2) + [False, False]
+
+
+def test_production_flag_on_the_real_data(dataset):
+    """In 22 Maha seasons the DCS district production figures sit against the wrong districts (DATA_CARD, 7)."""
+    has = dataset["production_mt"] > 0
+    season = dataset["season"] + " " + dataset["season_year"].astype(str)
+    assert not dataset.loc[season == "Maha 2016", "production_reliable"].any()
+    assert dataset.loc[has & (season == "Yala 2016"), "production_reliable"].all()
+    no_reliable = dataset[has].groupby(season[has])["production_reliable"].sum() == 0
+    failed = sorted(no_reliable[no_reliable].index)
+    assert len(failed) == 22 and all(s.startswith("Maha") for s in failed)
+    hill = dataset[has & (dataset["district"] == "Nuwara Eliya") & dataset["season"].eq("Yala")]
+    assert hill["production_reliable"].mean() > 0.9  # its own net/gross factor (about 0.56) is accepted
 
 
 def test_chronological_index_orders_seasons():
