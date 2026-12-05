@@ -15,7 +15,7 @@ Suggested length: 6–8 pages plus figures. Put the three links on the first pag
   deployed model is a voting ensemble, so the title should not promise stacking.
 - Module CM3720 Machine Learning, your name and index number, date.
 - Links (also in the README):
-  - GitHub repository: https://github.com/NavodCaldera/ML-Final-assignment
+  - GitHub repository: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/paddy%20rice%20yield
   - Dataset: Kaggle link, Hugging Face link
   - Deployed app: the Streamlit Community Cloud URL
 

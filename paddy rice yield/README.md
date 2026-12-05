@@ -155,15 +155,18 @@ years:
 
 ## Setup and run
 
-Python 3.12. From the project folder:
+Python 3.12. The project is the `paddy rice yield/` folder of the repository, and every command below runs from inside
+that folder:
 
 ```bash
+git clone https://github.com/NavodCaldera/ML-Final-assignment.git
+cd "ML-Final-assignment/paddy rice yield"
 python -m venv .venv
 .venv\Scripts\activate          # Windows;  macOS / Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
 ```
 
-Every stage is one command, run from the project root:
+Every stage is one command, run from the project folder:
 
 ```bash
 # 1. Data: uses the raw files in data/raw/ (add --force to download them again)
@@ -202,7 +205,7 @@ A Docker set-up for a Hugging Face Space is in `deploy/huggingface/` as a backup
 assembles it). Step-by-step instructions for both, and for publishing the dataset, are in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Repository layout
+## Project layout
 
 ```
 src/config.py        districts, coordinates, agro-zones, season windows, split years, paths

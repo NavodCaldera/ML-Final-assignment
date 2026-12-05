@@ -1,0 +1,15 @@
+# Repository-wide rules. Each project folder (e.g. "paddy rice yield/") has its own .gitignore as well.
+
+# Course brief (kept locally, never published)
+Assessment_Guidelines.pdf
+
+# Shared virtual environment and Python caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets (API tokens for Kaggle / Hugging Face must never be committed)
+.env
+kaggle.json

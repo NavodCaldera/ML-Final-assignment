@@ -22,7 +22,7 @@ from src.config import DISTRICT_NAMES, DISTRICTS, FIGURES_DIR, TARGET, VAL_END_Y
 from src.explain.shap_analysis import explanation  # noqa: E402
 
 LINKS = {
-    "GitHub repository": "https://github.com/NavodCaldera/ML-Final-assignment",
+    "GitHub repository": "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/paddy%20rice%20yield",
     "Dataset (Kaggle)": None,  # filled in after upload
     "Dataset (Hugging Face)": None,
 }

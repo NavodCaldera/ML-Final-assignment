@@ -182,4 +182,4 @@ Agriculture's crop forecasts.
 
 > PaddyCast LK dataset (2026). Sri Lanka district paddy yield and seasonal weather, 1979–2026. Compiled from
 > Department of Census and Statistics, Sri Lanka (Paddy Statistics) and NASA Langley Research Center POWER Project
-> data. https://github.com/NavodCaldera/ML-Final-assignment
+> data. https://github.com/NavodCaldera/ML-Final-assignment/tree/main/paddy%20rice%20yield
