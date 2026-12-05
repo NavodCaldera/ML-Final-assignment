@@ -1,0 +1,174 @@
+{
+  "validation": {
+    "catboost": {
+      "mae_lkr": 473384.36400694103,
+      "rmse_lkr": 688999.3333722695,
+      "mape": 0.07895906889304423,
+      "median_ape": 0.04786025046359415,
+      "r2_log": 0.9589331874505966,
+      "rmse_log": 0.11920657312800131,
+      "n": 425
+    },
+    "lightgbm": {
+      "mae_lkr": 453428.11093751725,
+      "rmse_lkr": 641278.2007251901,
+      "mape": 0.07545066697189567,
+      "median_ape": 0.04746271886973144,
+      "r2_log": 0.9627213616865241,
+      "rmse_log": 0.11357551783351821,
+      "n": 425
+    },
+    "voting": {
+      "mae_lkr": 453689.7055356734,
+      "rmse_lkr": 644914.6194736212,
+      "mape": 0.07539871532983294,
+      "median_ape": 0.04618549632184687,
+      "r2_log": 0.9626199285157442,
+      "rmse_log": 0.11372992930768677,
+      "n": 425
+    },
+    "stacking": {
+      "mae_lkr": 455654.71697062155,
+      "rmse_lkr": 648762.5486084006,
+      "mape": 0.07560548429910245,
+      "median_ape": 0.04663577948859061,
+      "r2_log": 0.9623991126469305,
+      "rmse_log": 0.11406535394899878,
+      "n": 425
+    }
+  },
+  "test": {
+    "mae_lkr": 499245.38684942457,
+    "rmse_lkr": 1082013.9444877298,
+    "mape": 0.0707168145697523,
+    "median_ape": 0.044191252294712144,
+    "r2_log": 0.9684886492696615,
+    "rmse_log": 0.1097639417538418,
+    "n": 425
+  },
+  "chosen": "lightgbm",
+  "selection": "lowest validation RMSE of log price among catboost, lightgbm, voting, stacking",
+  "test_segments": {
+    "model": {
+      "Allion": {
+        "n": 20,
+        "mape": 0.0562471714345389,
+        "median_ape": 0.04083855311448436
+      },
+      "Alto": {
+        "n": 24,
+        "mape": 0.05685720267491589,
+        "median_ape": 0.04760963912143776
+      },
+      "Aqua": {
+        "n": 56,
+        "mape": 0.04716419700835049,
+        "median_ape": 0.04261717063437776
+      },
+      "Axio": {
+        "n": 58,
+        "mape": 0.06435058491238646,
+        "median_ape": 0.038364361744799305
+      },
+      "Corolla": {
+        "n": 47,
+        "mape": 0.1537229606561495,
+        "median_ape": 0.09297231593194777
+      },
+      "Fit": {
+        "n": 15,
+        "mape": 0.054117024977833356,
+        "median_ape": 0.027161876203038154
+      },
+      "Grace": {
+        "n": 2,
+        "mape": 0.019761561673115824,
+        "median_ape": 0.019761561673115824
+      },
+      "Lancer": {
+        "n": 13,
+        "mape": 0.22470841001387867,
+        "median_ape": 0.152903969269114
+      },
+      "Premio": {
+        "n": 55,
+        "mape": 0.052035311581905365,
+        "median_ape": 0.03577689189064703
+      },
+      "Prius": {
+        "n": 10,
+        "mape": 0.15943648352119874,
+        "median_ape": 0.13041745194881416
+      },
+      "Swift": {
+        "n": 12,
+        "mape": 0.09601617455023281,
+        "median_ape": 0.08079504731848164
+      },
+      "Vitz": {
+        "n": 61,
+        "mape": 0.038796267060481844,
+        "median_ape": 0.03401985684122442
+      },
+      "Wagon R": {
+        "n": 52,
+        "mape": 0.042674242410149624,
+        "median_ape": 0.032002016523918944
+      }
+    },
+    "fuel_type": {
+      "diesel": {
+        "n": 10,
+        "mape": 0.07131719603915089,
+        "median_ape": 0.055645524714889906
+      },
+      "hybrid": {
+        "n": 138,
+        "mape": 0.056984209427163035,
+        "median_ape": 0.04077460427342963
+      },
+      "petrol": {
+        "n": 277,
+        "mape": 0.07753665462384376,
+        "median_ape": 0.044191252294712144
+      }
+    },
+    "price_band": {
+      "< 5M": {
+        "n": 68,
+        "mape": 0.16727915302548238,
+        "median_ape": 0.09481178050723603
+      },
+      "5-10M": {
+        "n": 272,
+        "mape": 0.04845188818457176,
+        "median_ape": 0.035972594144132536
+      },
+      "10-20M": {
+        "n": 79,
+        "mape": 0.056189560500033944,
+        "median_ape": 0.03767059019903589
+      },
+      ">= 20M": {
+        "n": 6,
+        "mape": 0.17696248678428816,
+        "median_ape": 0.12683616685390503
+      }
+    }
+  },
+  "params_source": {
+    "catboost": "tuning_results.json",
+    "lightgbm": "tuning_results.json"
+  },
+  "intervals": {
+    "coverage": 0.8470588235294118,
+    "mean_width_lkr": 1816215.2317834147,
+    "target": 0.8,
+    "n_test": 425,
+    "cqr_offset": 0.014178968145966309,
+    "coverage_before_cqr": 0.7576470588235295,
+    "mean_width_lkr_before_cqr": 1597726.913473205,
+    "n_calibration": 425,
+    "method": "q10 / q90: LightGBM quantile objective (alpha 0.1 / 0.9, unconstrained: LightGBM forbids monotone constraints with it); q50: monotonic LightGBM (L2 on log price); tuned LightGBM settings; fitted on train; CQR offset from validation; coverage on test"
+  }
+}

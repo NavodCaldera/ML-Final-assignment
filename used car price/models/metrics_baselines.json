@@ -1,0 +1,44 @@
+{
+  "validation": {
+    "median_lookup": {
+      "mae_lkr": 512935.47077972704,
+      "rmse_lkr": 873420.6943076384,
+      "mape": 0.09435896609835656,
+      "median_ape": 0.04444444444444529,
+      "r2_log": 0.9125924007546504,
+      "rmse_log": 0.17391190063534354,
+      "n": 425
+    },
+    "linear_regression": {
+      "mae_lkr": 589656.7310697046,
+      "rmse_lkr": 864376.7850872452,
+      "mape": 0.09676135710322378,
+      "median_ape": 0.0659173175457605,
+      "r2_log": 0.9437876606917638,
+      "rmse_log": 0.1394667032152565,
+      "n": 425
+    },
+    "decision_tree": {
+      "mae_lkr": 553692.7126457193,
+      "rmse_lkr": 965267.5759629573,
+      "mape": 0.08844849795979214,
+      "median_ape": 0.05157017581740126,
+      "r2_log": 0.9459955022375734,
+      "rmse_log": 0.1367003640580564,
+      "n": 425
+    }
+  },
+  "settings": {
+    "median_lookup": {
+      "keys": [
+        "model",
+        "age"
+      ]
+    },
+    "decision_tree": {
+      "max_depth": 14,
+      "min_samples_leaf": 10
+    }
+  },
+  "protocol": "fit on train, scored on validation"
+}

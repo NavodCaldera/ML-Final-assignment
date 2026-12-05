@@ -1,0 +1,21 @@
+[
+  "make",
+  "model",
+  "body_type",
+  "fuel_type",
+  "transmission",
+  "condition",
+  "town",
+  "age",
+  "mileage_km",
+  "km_per_year",
+  "engine_cc",
+  "one_owner",
+  "owners_n",
+  "agent_maintained",
+  "accident_free_claim",
+  "leased",
+  "modified",
+  "good_condition_claim",
+  "excise_estimate_lkr"
+]
