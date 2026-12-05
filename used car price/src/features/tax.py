@@ -40,10 +40,9 @@ def excise_estimate(
 ) -> float | None:
     """Excise in LKR for one car, or None when it cannot be computed from verified gazette rows."""
     usable = table[(table["status"] == "verified") & table["rate_lkr_per_unit"].notna()]
-    rows = usable[(usable["fuel_type"] == fuel_type) & (usable["age_min"] < age_years) & (age_years <= usable["age_max"])]
     # "not more than one year old" has age_min 0, and a car of age 0 belongs there too.
-    if age_years == 0:
-        rows = usable[(usable["fuel_type"] == fuel_type) & (usable["age_min"] == 0) & (usable["age_max"] >= 0)]
+    above_min = (usable["age_min"] < age_years) | ((usable["age_min"] == 0) & (age_years == 0))
+    rows = usable[(usable["fuel_type"] == fuel_type) & above_min & (age_years <= usable["age_max"])]
 
     amounts = []
     for row in rows.itertuples():
