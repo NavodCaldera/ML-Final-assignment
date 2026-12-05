@@ -55,7 +55,7 @@ Use this only if Streamlit Cloud fails, or if you want a second link.
    - **Hardware:** CPU basic (free)
    - **Visibility:** Public
    - Click **Create Space**.
-3. Make an upload folder `dist/hf_space/` that holds `app/`, `src/`, `models/`, `data/reference/`,
+3. Run `python scripts/build_space.py`. It makes the upload folder `dist/hf_space/` that holds `app/`, `src/`, `models/`, `data/reference/`,
    `requirements.txt` and `.streamlit/config.toml` (copied from this folder), plus this `Dockerfile`:
    ```dockerfile
    FROM python:3.12-slim
