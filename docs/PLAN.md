@@ -38,7 +38,7 @@ gradient-boosted trees, explained with SHAP and served in a public Streamlit app
 | 7 | SHAP global and local explanations | done |
 | 8 | Streamlit app + tests | done |
 | 9 | Deployment preparation | done |
-| 10 | README, report and slides outlines, source ZIP script | todo |
+| 10 | README, report and slides outlines, source ZIP script | done |
 
 ## Rules followed throughout
 

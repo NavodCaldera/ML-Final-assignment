@@ -57,12 +57,18 @@ Sources:
 
 ## How this project follows the course
 
-| Course idea | Where it shows up |
+| Course idea | Where it shows up in PaddyCast LK |
 |---|---|
-| Log transform for skewed positive data | Log-return target, log-price lags |
-| Validation for settings, test run once | Chronological train / validation / test; 2026 test year used once |
-| MAE vs RMSE, predict-the-mean baseline | Both metrics reported; naive and Linear/Ridge baselines; MASE vs naive |
-| Bagging vs boosting, bias–variance | Justifies gradient-boosted trees (LightGBM/CatBoost) over a single model |
-| Paired t-test | Paired test on daily errors, model vs baseline |
-| SHAP efficiency and uncertainty | Waterfall plot shows Σφ = forecast − base value; prediction intervals shown in the app |
-| Lab plot style, `RANDOM_STATE = 42` | All figures and scripts |
+| Missing values: MCAR / MAR / MNAR, and the bias from dropping rows | DCS "not reported" yields stay missing and flagged, never estimated (D7). Missing lag features stay NaN for the boosted trees, which route them natively. Only the linear baseline imputes them (median, fitted on training rows). |
+| Log transform for skewed positive data | `log_sown_extent`: sown extent ranges from about a hundred to over a hundred thousand hectares |
+| One-hot for linear models, other encodings for trees | One-hot in the linear baseline; native categorical splits in LightGBM / XGBoost / CatBoost; integer codes for the random forest (`CategoryEncoder`) |
+| Fit preprocessing on training data only | Scaler and imputer inside the linear pipeline; the rainfall climatology behind `rain_anomaly_pct` is fitted on the training rows only (D12) |
+| Validation set for choices, test set run once | Train 1984–2013, validation 2014–2019 (model choice), test 2020–2026 (scored once, after the choice) |
+| k-fold cross-validation, adapted to time | Expanding-window year folds (train on earlier years, predict the next one, no shuffling) for tuning and for the stacking meta-model |
+| GridSearchCV (labs) | Decision-tree baseline: depth and leaf size by GridSearchCV over the year folds. The boosted models use Optuna's TPE search instead (too many hyperparameters for a grid). |
+| MAE vs RMSE; relative squared error = 1 − R² | RMSE (used to choose), MAE, MAPE and R², all in kg/ha or % so they are easy to read |
+| Bagging variance ρσ² + (1 − ρ)σ²/B | The random-forest member, and the reason for combining members whose errors are only partly correlated |
+| Boosting reduces bias (named in Unit 01) | LightGBM, CatBoost and XGBoost members, explained in the report |
+| Voting and stacking (ensemble lab) | Equal and CV-weighted voting; stacking with a RidgeCV meta-model trained on out-of-fold predictions from year folds |
+| SHAP axioms: efficiency, linearity | Ensemble SHAP values = the meta-model weights × the members' exact TreeSHAP values (linearity). Every explanation is checked with efficiency: base value + Σφ = prediction. |
+| Lab plot conventions, `RANDOM_STATE = 42` | Every figure and script |
