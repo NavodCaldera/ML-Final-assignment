@@ -49,6 +49,10 @@ requirement), and a public GitHub repo with regular, clearly described commits.
    - Cache the raw HTML under `data/raw/` so nothing is fetched twice.
    - If a site blocks the scraper, its robots.txt or terms forbid it, or it shows a CAPTCHA, **stop and report to the
      user**. Never bypass blocks, rotate IPs or solve CAPTCHAs.
+   - After a rate-limit block (HTTP 429), the scraper may be restarted **only when the user approves it**, after a
+     cool-down of at least an hour, at a slower pace (at least 15 s between requests), with the same honest
+     User-Agent and IP. If it is blocked again, stop and report again. A CAPTCHA, or robots.txt / terms forbidding
+     the crawl, still means stop for good.
 3. **No personal data** in anything committed or published: no seller names, phone numbers, emails, exact
    addresses, profile links or photos. Keep only vehicle fields, district, price, listing date, description text
    (with phone numbers and emails scrubbed by regex) and a hashed listing ID.
