@@ -112,7 +112,8 @@ class CategoryEncoder(BaseEstimator, TransformerMixin):
 
     mode="category": pandas categorical dtype (LightGBM and XGBoost split on categories natively)
     mode="codes":    integer codes as floats (sklearn trees; an unknown category becomes NaN)
-    mode="string":   plain strings (CatBoost encodes them itself with ordered target statistics)
+    mode="string":   plain strings (CatBoost encodes them itself; with one_hot_max_size=30 it one-hot encodes
+                     these small categories)
     One column stays one column in every mode, so SHAP values line up across models.
     """
 
@@ -123,6 +124,13 @@ class CategoryEncoder(BaseEstimator, TransformerMixin):
         if self.mode not in {"category", "codes", "string"}:
             raise ValueError(f"unknown mode {self.mode!r}")
         return self
+
+    def __sklearn_is_fitted__(self) -> bool:
+        """Always "fitted": the category levels are fixed in src/config.py, so fit() learns nothing.
+
+        scikit-learn checks this before a sliced pipeline (pipeline[:-1], used for SHAP) may transform data.
+        """
+        return True
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
         out = X.copy()
