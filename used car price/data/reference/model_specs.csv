@@ -1,0 +1,21 @@
+# One row per model in src/config.py MODELS. body_type = the body sold under that name in Sri Lanka (most listings);
+# fuel_override is set only where every version of the model is a hybrid, to fix listings that say "Petrol".
+model_key,make,model,body_type,fuel_override,source_url
+toyota/vitz,Toyota,Vitz,hatchback,,https://en.wikipedia.org/wiki/Toyota_Vitz
+toyota/aqua,Toyota,Aqua,hatchback,hybrid,https://en.wikipedia.org/wiki/Toyota_Aqua
+toyota/axio,Toyota,Axio,sedan,,https://en.wikipedia.org/wiki/Toyota_Corolla_(E160)
+toyota/premio,Toyota,Premio,sedan,,https://en.wikipedia.org/wiki/Toyota_Premio
+toyota/allion,Toyota,Allion,sedan,,https://en.wikipedia.org/wiki/Toyota_Allion
+toyota/prius,Toyota,Prius,hatchback,hybrid,https://en.wikipedia.org/wiki/Toyota_Prius
+toyota/corolla,Toyota,Corolla,sedan,,https://en.wikipedia.org/wiki/Toyota_Corolla
+toyota/yaris,Toyota,Yaris,hatchback,,https://en.wikipedia.org/wiki/Toyota_Yaris
+honda/fit,Honda,Fit,hatchback,,https://en.wikipedia.org/wiki/Honda_Fit
+honda/grace,Honda,Grace,sedan,,https://en.wikipedia.org/wiki/Honda_City
+honda/civic,Honda,Civic,sedan,,https://en.wikipedia.org/wiki/Honda_Civic
+suzuki/wagon-r,Suzuki,Wagon R,kei_hatchback,,https://en.wikipedia.org/wiki/Suzuki_Wagon_R
+suzuki/alto,Suzuki,Alto,kei_hatchback,,https://en.wikipedia.org/wiki/Suzuki_Alto
+suzuki/swift,Suzuki,Swift,hatchback,,https://en.wikipedia.org/wiki/Suzuki_Swift
+honda/vezel,Honda,Vezel,suv,,https://en.wikipedia.org/wiki/Honda_HR-V
+toyota/raize,Toyota,Raize,suv,,https://en.wikipedia.org/wiki/Toyota_Raize
+toyota/c-hr,Toyota,C-HR,suv,,https://en.wikipedia.org/wiki/Toyota_C-HR
+nissan/x-trail,Nissan,X-Trail,suv,,https://en.wikipedia.org/wiki/Nissan_X-Trail

@@ -1,0 +1,5 @@
+# Excise duty on motor cars (HS 87.03), typed by hand from Gazette Extraordinary 2418/43 (10 Jan 2025) as amended by
+# 2421/42 (31 Jan 2025) and 2434/04 (28 Apr 2025). One row per (fuel, age band, capacity band). Every row needs its
+# gazette number and page; a row not read with confidence gets status needs_check and an empty rate (never guessed).
+# EMPTY ON PURPOSE (5 Dec 2026): documents.gov.lk could not be reached from the build machine. See SOURCES.md.
+fuel_type,age_min,age_max,capacity_unit,band_min,band_max,rate_lkr_per_unit,gazette_no,page,status
