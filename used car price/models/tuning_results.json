@@ -1,0 +1,54 @@
+{
+  "lightgbm": {
+    "search_space": {
+      "n_estimators": "int 100-1500",
+      "learning_rate": "log-uniform 0.01-0.2",
+      "num_leaves": "int 4-64",
+      "min_child_samples": "int 5-50",
+      "subsample": "uniform 0.6-1.0 (bagging every iteration)",
+      "colsample_bytree": "uniform 0.4-1.0",
+      "reg_lambda": "log-uniform 1e-3-30",
+      "min_data_per_group": "int 5-100 (rows per category in a categorical split)",
+      "cat_smooth": "log-uniform 1-50"
+    },
+    "n_trials": 60,
+    "cv": "GroupKFold(5) on dup_group, train rows only, pooled RMSE of log price",
+    "n_train_rows": 1910,
+    "best_params": {
+      "n_estimators": 702,
+      "learning_rate": 0.036020940691253896,
+      "num_leaves": 4,
+      "min_child_samples": 28,
+      "subsample": 0.9781208140286112,
+      "colsample_bytree": 0.9267843294864122,
+      "reg_lambda": 0.0017704970986895028,
+      "min_data_per_group": 65,
+      "cat_smooth": 6.9217169241664696
+    },
+    "best_cv_rmse": 0.09875972730681083,
+    "seconds": 96.3
+  },
+  "catboost": {
+    "search_space": {
+      "iterations": "int 200-1000",
+      "learning_rate": "log-uniform 0.02-0.2",
+      "depth": "int 3-8",
+      "l2_leaf_reg": "log-uniform 1-30",
+      "random_strength": "uniform 0-2",
+      "bagging_temperature": "uniform 0-1"
+    },
+    "n_trials": 40,
+    "cv": "GroupKFold(5) on dup_group, train rows only, pooled RMSE of log price",
+    "n_train_rows": 1910,
+    "best_params": {
+      "iterations": 690,
+      "learning_rate": 0.04082979231576303,
+      "depth": 4,
+      "l2_leaf_reg": 1.4202590476858723,
+      "random_strength": 0.5822783609985509,
+      "bagging_temperature": 0.7213622212376758
+    },
+    "best_cv_rmse": 0.09864494751000841,
+    "seconds": 1004.4
+  }
+}

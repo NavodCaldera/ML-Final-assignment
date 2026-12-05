@@ -1,0 +1,36 @@
+{
+  "parsed_rows": 3648,
+  "removed_by_reason": {
+    "engine_cc_set_missing": 23,
+    "mileage_set_missing": 143,
+    "brand_new": 17,
+    "price_missing": 551,
+    "price_below_min": 9,
+    "yom_invalid": 18,
+    "mileage_impossible": 2
+  },
+  "clean_rows": 3051,
+  "duplicate_listings_removed": 224,
+  "final_rows": 2827,
+  "rows_per_split": {
+    "train": 1977,
+    "test": 425,
+    "validation": 425
+  },
+  "rows_per_model": {
+    "toyota/vitz": 402,
+    "toyota/axio": 386,
+    "toyota/aqua": 372,
+    "toyota/premio": 366,
+    "suzuki/wagon-r": 342,
+    "toyota/corolla": 313,
+    "suzuki/alto": 164,
+    "toyota/allion": 138,
+    "honda/fit": 99,
+    "suzuki/swift": 84,
+    "mitsubishi/lancer": 82,
+    "toyota/prius": 66,
+    "honda/grace": 13
+  },
+  "excise_available_share": 0.877
+}

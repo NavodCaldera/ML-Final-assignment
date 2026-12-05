@@ -1,0 +1,75 @@
+"""Paths, scraping settings, data bounds and feature lists shared by every script (see docs/DECISIONS.md)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = PROJECT_ROOT / "data"
+RAW_DIR = DATA_DIR / "raw" / "riyasewana"  # cached HTML, never committed (site terms; see D10)
+INTERIM_DIR = DATA_DIR / "interim"  # parsed rows incl. descriptions, never committed
+PROCESSED_DIR = DATA_DIR / "processed"  # facts-only dataset that gets published
+REFERENCE_DIR = DATA_DIR / "reference"  # hand-built tables with sources (tax, model specs)
+MODELS_DIR = PROJECT_ROOT / "models"
+REPORTS_DIR = PROJECT_ROOT / "reports"
+FIGURES_DIR = REPORTS_DIR / "figures"
+
+RANDOM_STATE = 42
+SCRAPE_YEAR = 2026
+
+# --- Scraping (CLAUDE.md hard rule 2) ---
+BASE_URL = "https://riyasewana.com"
+USER_AGENT = "CM3720-student-project/0.1 (university coursework)"
+DELAY_S = 3.0  # minimum pause between two real requests
+DETAIL_CAP = 200  # newest listings fetched per model (D13)
+
+# (site category, make slug, model slug). SUV models only appear under the "suvs" category (D11, D12).
+MODELS: list[tuple[str, str, str]] = [
+    ("cars", "toyota", "vitz"),
+    ("cars", "toyota", "aqua"),
+    ("cars", "toyota", "axio"),
+    ("cars", "toyota", "premio"),
+    ("cars", "toyota", "allion"),
+    ("cars", "toyota", "prius"),
+    ("cars", "toyota", "corolla"),
+    ("cars", "toyota", "yaris"),
+    ("cars", "honda", "fit"),
+    ("cars", "honda", "grace"),
+    ("cars", "honda", "civic"),
+    ("cars", "suzuki", "wagon-r"),
+    ("cars", "suzuki", "alto"),
+    ("cars", "suzuki", "swift"),
+    ("suvs", "honda", "vezel"),
+    ("suvs", "toyota", "raize"),
+    ("suvs", "toyota", "c-hr"),
+    ("suvs", "nissan", "x-trail"),
+    # D35: models with 100+ used listings on ikman, added at the user's request
+    ("cars", "nissan", "sunny"),
+    ("cars", "nissan", "dayz"),
+    ("cars", "toyota", "roomy"),
+    ("cars", "daihatsu", "mira"),
+    ("suvs", "toyota", "taisor"),
+    ("suvs", "toyota", "prado"),
+    ("suvs", "land-rover", "defender"),
+    ("cars", "mitsubishi", "lancer"),  # D39
+]
+
+# --- Cleaning bounds (PLAN section 7) ---
+PRICE_MIN = 500_000
+PRICE_MAX = 150_000_000
+MILEAGE_MAX = 500_000
+
+# --- Features (PLAN section 6; the tiers drive the ablation study) ---
+TIER1 = [
+    "make", "model", "body_type", "fuel_type", "transmission", "condition", "town",
+    "age", "mileage_km", "km_per_year", "engine_cc",
+]
+TIER2 = [
+    "one_owner", "owners_n", "agent_maintained", "accident_free_claim", "leased", "modified", "good_condition_claim",
+]
+TIER3 = ["excise_estimate_lkr"]
+
+CAT_FEATURES = ["make", "model", "body_type", "fuel_type", "transmission", "condition", "town"]
+NUM_FEATURES = ["age", "mileage_km", "km_per_year", "engine_cc", *TIER2, *TIER3]
+
+TARGET = "log_price"

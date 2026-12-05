@@ -13,3 +13,4 @@ __pycache__/
 # Secrets (API tokens for Kaggle / Hugging Face must never be committed)
 .env
 kaggle.json
+used car price/data/reference/gazettes/
