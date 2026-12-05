@@ -115,3 +115,19 @@ def test_fetch_blocks_on_429(tmp_path, monkeypatch):
     monkeypatch.setattr(si.time, "sleep", lambda s: None)
     with pytest.raises(si.ScrapeBlocked):
         si.fetch_cached("https://ikman.lk/en/ad/x", tmp_path, Session(), delay_s=5)
+
+
+def test_fetch_waits_a_random_pause_between_min_and_max(tmp_path, monkeypatch):
+    class Resp:
+        status_code = 200
+        content = b"<html>ok</html>"
+
+    class Session:
+        def get(self, url, timeout):
+            return Resp()
+
+    waits = []
+    monkeypatch.setattr(si.time, "sleep", waits.append)
+    monkeypatch.setattr(si, "_last_request", si.time.monotonic())
+    si.fetch_cached("https://ikman.lk/en/ad/y", tmp_path, Session(), delay_s=15, max_delay_s=20)
+    assert len(waits) == 1 and 14 < waits[0] <= 20

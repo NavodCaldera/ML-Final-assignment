@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import re
 import time
 from datetime import UTC, datetime
@@ -79,7 +80,7 @@ def allowed_by_robots(url: str) -> bool:
     return True
 
 
-def fetch_cached(url: str, cache_dir: Path, session, delay_s: float = DELAY_S) -> str:
+def fetch_cached(url: str, cache_dir: Path, session, delay_s: float = DELAY_S, max_delay_s: float | None = None) -> str:
     """Return the page from the cache, or fetch it politely (UTF-8) and cache it."""
     global _last_request
     if not allowed_by_robots(url):
@@ -88,7 +89,8 @@ def fetch_cached(url: str, cache_dir: Path, session, delay_s: float = DELAY_S) -
     if path.exists():
         return path.read_text(encoding="utf-8")
 
-    wait = delay_s - (time.monotonic() - _last_request)
+    pause = random.uniform(delay_s, max_delay_s) if max_delay_s and max_delay_s > delay_s else delay_s
+    wait = pause - (time.monotonic() - _last_request)
     if wait > 0:
         time.sleep(wait)
     response = session.get(url, timeout=30)
@@ -173,12 +175,16 @@ def make_session() -> requests.Session:
     return session
 
 
-def collect_model_slugs(make: str, slugs: list[str], cap: int | None, session, delay_s: float) -> list[str]:
+def collect_model_slugs(
+    make: str, slugs: list[str], cap: int | None, session, delay_s: float, max_delay_s: float | None = None
+) -> list[str]:
     found: list[str] = []
     for slug in slugs:
         page = 1
         while cap is None or len(found) < cap:
-            total, page_slugs = parse_search_page(fetch_cached(search_url(make, slug, page), RAW_DIR, session, delay_s))
+            total, page_slugs = parse_search_page(
+                fetch_cached(search_url(make, slug, page), RAW_DIR, session, delay_s, max_delay_s)
+            )
             found += [s for s in page_slugs if s not in found]
             if total is None or page * PAGE_SIZE >= total:
                 break
@@ -186,7 +192,7 @@ def collect_model_slugs(make: str, slugs: list[str], cap: int | None, session, d
     return found if cap is None else found[:cap]
 
 
-def crawl(cap: int | None, delay_s: float = DELAY_S) -> Path:
+def crawl(cap: int | None, delay_s: float = DELAY_S, max_delay_s: float | None = None) -> Path:
     session = make_session()
     manifest_path = RAW_DIR / MANIFEST
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
@@ -194,12 +200,12 @@ def crawl(cap: int | None, delay_s: float = DELAY_S) -> Path:
     tracker = GoneTracker()
     for category, make, model in MODELS:
         key = f"{make}/{model}"
-        slugs = collect_model_slugs(make, SLUGS.get(key, [model]), cap, session, delay_s)
+        slugs = collect_model_slugs(make, SLUGS.get(key, [model]), cap, session, delay_s, max_delay_s)
         urls = [detail_url(s) for s in slugs if allowed_by_robots(detail_url(s))]
         print(f"{key}: {len(urls)} used / reconditioned ads", flush=True)
         for i, url in enumerate(urls, 1):
             try:
-                fetch_cached(url, RAW_DIR, session, delay_s)
+                fetch_cached(url, RAW_DIR, session, delay_s, max_delay_s)
                 tracker.ok()
             except ListingGone:
                 tracker.gone()
@@ -234,12 +240,13 @@ def parsed_rows() -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cap", type=int, default=None, help="max ads per model (default: all)")
-    parser.add_argument("--delay", type=float, default=DELAY_S)
+    parser.add_argument("--delay", type=float, default=DELAY_S, help="minimum seconds between requests")
+    parser.add_argument("--max-delay", type=float, default=None, help="random wait between --delay and this")
     args = parser.parse_args()
     if args.delay < DELAY_S:
         parser.error(f"--delay must be at least {DELAY_S} s")
     try:
-        print(f"manifest -> {crawl(args.cap, args.delay)}")
+        print(f"manifest -> {crawl(args.cap, args.delay, args.max_delay)}")
     except ScrapeBlocked as err:
         print(f"STOPPED: ikman refused a request ({err}). Not retrying; report to the user.")
         raise SystemExit(2) from err
