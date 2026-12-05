@@ -1,6 +1,7 @@
 # Deployment and publishing steps
 
 These steps need your own accounts, so you run them yourself. Everything they need is already in the repository.
+The project is the `paddy rice yield/` folder of the repository: run every command below from inside that folder.
 
 ## 1. Deploy the app on Streamlit Community Cloud (main deployment)
 
@@ -10,16 +11,26 @@ These steps need your own accounts, so you run them yourself. Everything they ne
 3. Fill in:
    - **Repository:** `NavodCaldera/ML-Final-assignment`
    - **Branch:** `main`
-   - **Main file path:** `app/streamlit_app.py`
+   - **Main file path:** `paddy rice yield/app/streamlit_app.py`
    - **App URL (optional):** for example `paddycast-lk`, which gives `https://paddycast-lk.streamlit.app`
 4. Open **Advanced settings**, set **Python version** to **3.12**, and save.
-5. Click **Deploy**. The first build installs `requirements.txt` and `packages.txt` and takes a few minutes. You can
+5. Click **Deploy**. The first build installs the packages in `requirements.txt` and takes a few minutes. You can
    watch the log in the bottom-right panel.
 6. Check that it works:
    - The Predict tab shows a yield, the history chart and "What drove this prediction?".
    - Moving the what-if slider changes the result.
    - The Model info tab shows the comparison table.
 7. Send me the app URL. It goes into the README, the app's links and the report.
+
+**Why `app/requirements.txt` exists.** Community Cloud runs every app from the repository root and looks for the
+Python requirements only next to the main file or at the repository root, so `app/requirements.txt` points to this
+folder's `requirements.txt`. Cloud reads `packages.txt` and `.streamlit/config.toml` only at the repository root, so
+it ignores the ones in this folder:
+
+- If the build log shows `libgomp.so.1: cannot open shared object file`, copy `packages.txt` (it installs the OpenMP
+  runtime LightGBM needs) to the repository root, then commit and push.
+- The app uses Streamlit's default theme instead of the green one in `.streamlit/config.toml`. Only the colours
+  change.
 
 **Before marking and before your talk:** a free app that nobody has visited for a while goes to sleep. Opening it
 shows a button to wake it up, which takes about a minute. Open it yourself shortly before.
@@ -36,7 +47,7 @@ Use this only if Streamlit Cloud fails, or if you want a second link.
    - **Hardware:** CPU basic (free)
    - **Visibility:** Public
    - Click **Create Space**.
-3. On your computer, from the project folder with the virtual environment active:
+3. On your computer, in the `paddy rice yield` folder with the virtual environment active:
    ```bash
    pip install -U huggingface_hub
    hf auth login                              # paste the token
@@ -48,7 +59,7 @@ Use this only if Streamlit Cloud fails, or if you want a second link.
 
 ## 3. Publish the dataset
 
-First build the upload folders:
+First build the upload folders, in the `paddy rice yield` folder:
 
 ```bash
 python -m src.data.package_dataset

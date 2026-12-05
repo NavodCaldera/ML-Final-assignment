@@ -194,11 +194,13 @@ the tools for rebuilding the data, tuning, notebooks and tests.
 
 ## Deployment
 
-The app runs on **Streamlit Community Cloud** from this repository (`app/streamlit_app.py`, Python 3.12). The trained
-model, its metrics and the small reference tables are committed, so the app needs no training at start-up.
-`packages.txt` installs the OpenMP runtime LightGBM needs. A Docker set-up for a Hugging Face Space is in
-`deploy/huggingface/` as a backup (`python scripts/prepare_hf_space.py` assembles it). Step-by-step instructions
-for both, and for publishing the dataset, are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The app is set up for **Streamlit Community Cloud** from this repository (main file
+`paddy rice yield/app/streamlit_app.py`, Python 3.12). The trained model, its metrics and the small reference tables
+are committed, so the app needs no training at start-up. Community Cloud looks for the Python requirements only next
+to the main file or at the repository root, so `app/requirements.txt` points to this folder's `requirements.txt`.
+A Docker set-up for a Hugging Face Space is in `deploy/huggingface/` as a backup (`python scripts/prepare_hf_space.py`
+assembles it). Step-by-step instructions for both, and for publishing the dataset, are in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Repository layout
 

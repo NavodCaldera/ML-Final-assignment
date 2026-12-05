@@ -231,8 +231,8 @@ Each would need checking on seasons DCS has not yet published.
 - **Engineering:** `st.cache_resource` for the model and `st.cache_data` for tables; input validation; a headless
   AppTest in `tests/test_app_utils.py`.
 - **Deployment:**
-  - Streamlit Community Cloud from the GitHub repo (`app/streamlit_app.py`, Python 3.12; `requirements.txt` has
-    runtime packages only; `packages.txt` for libgomp1).
+  - Streamlit Community Cloud from the GitHub repo (`paddy rice yield/app/streamlit_app.py`, Python 3.12;
+    `requirements.txt` has runtime packages only, and `app/requirements.txt` points to it).
   - Model committed (size in MB). Hugging Face Docker Space as a backup.
 - **Screenshots:** the Predict tab with SHAP, and the Model info tab.
 
