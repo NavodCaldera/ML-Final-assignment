@@ -1,0 +1,12 @@
+# Everything needed to scrape, rebuild the dataset, train the models, run the notebooks and the tests.
+-r requirements.txt
+requests==2.34.2
+beautifulsoup4==4.15.0
+pdfplumber==0.11.11
+pyarrow==26.0.1
+optuna==5.1.0
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
+pytest==9.2.0
+ruff==0.17.6
