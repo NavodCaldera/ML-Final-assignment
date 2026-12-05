@@ -11,7 +11,8 @@ Politeness rules built in:
     - every response is cached under data/raw/riyasewana/ and never fetched again, so a rerun is free and the
       crawl can be stopped and resumed at any point;
     - paths disallowed by robots.txt are refused before any request is made;
-    - a non-200 answer (except 404 for a listing that was just removed) or a CAPTCHA page raises ScrapeBlocked and
+    - a non-200 answer (except 404 / 410 for a listing that was just removed; 5 in a row
+      counts as a block) or a CAPTCHA page raises ScrapeBlocked and
       stops the whole crawl: we never try to get around a block.
 
 Run from the project folder:
@@ -54,7 +55,23 @@ class ScrapeBlocked(RuntimeError):
 
 
 class ListingGone(RuntimeError):
-    """A listing page answered 404: the ad was removed between the search page and the detail request."""
+    """A listing page answered 404 / 410: the ad was removed between the search page and the detail request."""
+
+
+class GoneTracker:
+    """Counts removed listings in a row. A long streak means the site is refusing us, so it counts as a block."""
+
+    def __init__(self, limit: int = 5):
+        self.limit = limit
+        self.streak = 0
+
+    def ok(self) -> None:
+        self.streak = 0
+
+    def gone(self) -> None:
+        self.streak += 1
+        if self.streak >= self.limit:
+            raise ScrapeBlocked(f"{self.streak} listing pages in a row answered 404/410")
 
 
 def search_url(category: str, make: str, model: str, page: int) -> str:
@@ -81,7 +98,7 @@ def fetch_cached(url: str, cache_dir: Path, session: requests.Session, delay_s: 
     response = session.get(url, timeout=30)
     _last_request = time.monotonic()
 
-    if response.status_code == 404 and "/buy/" in url:
+    if response.status_code in (404, 410) and "/buy/" in url:
         raise ListingGone(url)
     if response.status_code != 200:
         raise ScrapeBlocked(f"HTTP {response.status_code} for {url}")
@@ -142,11 +159,14 @@ def crawl(models=MODELS, cap: int = DETAIL_CAP) -> Path:
         key = f"{make}/{model}"
         info = collect_model_urls(category, make, model, cap, session)
         gone = []
+        tracker = GoneTracker()
         for i, url in enumerate(info["urls"], start=1):
             try:
                 fetch_cached(url, RAW_DIR, session)
+                tracker.ok()
             except ListingGone:
                 gone.append(url)
+                tracker.gone()
             if i % 25 == 0:
                 print(f"  {key}: {i}/{len(info['urls'])} detail pages", flush=True)
         info["urls"] = [u for u in info["urls"] if u not in gone]

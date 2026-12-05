@@ -60,6 +60,22 @@ def test_fetch_blocked_on_403(tmp_path):
         sr.fetch_cached("https://riyasewana.com/a", tmp_path, _session(status=403), delay_s=0)
 
 
+@pytest.mark.parametrize("status", [404, 410])
+def test_removed_listing_is_gone_not_blocked(tmp_path, status):
+    with pytest.raises(sr.ListingGone):
+        sr.fetch_cached("https://riyasewana.com/buy/x-1", tmp_path, _session(status=status), delay_s=0)
+
+
+def test_many_gone_in_a_row_counts_as_blocked():
+    tracker = sr.GoneTracker(limit=3)
+    tracker.gone()
+    tracker.ok()  # a normal page resets the streak
+    tracker.gone()
+    tracker.gone()
+    with pytest.raises(sr.ScrapeBlocked):
+        tracker.gone()
+
+
 def test_never_requests_disallowed_paths(tmp_path):
     with pytest.raises(ValueError):
         sr.fetch_cached("https://riyasewana.com/get-phone.php?id=1", tmp_path, _session(), delay_s=0)
