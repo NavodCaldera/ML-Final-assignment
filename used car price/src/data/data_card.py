@@ -26,8 +26,8 @@ _FLAG_NOTE = "UNVERIFIED seller claim: keyword match in the (unpublished) descri
 
 # column -> (meaning, unit, how it was derived)
 COLUMN_DOCS: dict[str, tuple[str, str, str]] = {
-    "listing_id": ("Anonymous listing ID", "-", "SHA-256 of `riyasewana:<site listing number>`; the URL is not kept"),
-    "source": ("Website the listing came from", "-", "always `riyasewana` in this version"),
+    "listing_id": ("Anonymous listing ID", "-", "SHA-256 of `<source>:<site listing number>`; the URL is not kept"),
+    "source": ("Website the listing came from", "-", "`riyasewana` or `ikman`"),
     "posted_at": ("Date the ad was posted or last bumped", "date", "the listing's *Ad Date* field"),
     "scraped_at": ("Date the page was downloaded", "date", "date of the cached page file (UTC)"),
     "make": ("Manufacturer", "-", "canonical name from `model_specs.csv`"),
@@ -135,7 +135,7 @@ def render_card(
     coverage = _coverage(list(per_model.index), expected_models)
 
     lines = [
-        "# Data Card: Sri Lanka Used Car Asking Prices (riyasewana.com, 2026)",
+        "# Data Card: Sri Lanka Used Car Asking Prices (riyasewana.com + ikman.lk, 2026)",
         "",
         f"**File:** `used_cars_lk.csv` · **Rows:** {n:,} · **Columns:** {len(df.columns)} · "
         f"**Models:** {len(per_model)} · **Ads posted:** {_date_range(df['posted_at'])} · "
@@ -154,11 +154,13 @@ def render_card(
         "",
         "## Source and collection",
         "",
-        "- **Source:** listings on [riyasewana.com](https://riyasewana.com), a Sri Lankan vehicle marketplace. All "
+        "- **Source:** listings on [riyasewana.com](https://riyasewana.com) and [ikman.lk](https://ikman.lk), two "
+        "Sri Lankan marketplaces (ikman added in DECISIONS D25); cars listed on both are kept once. All "
         "credit for the underlying ads goes to the site and its users.",
-        f"- **Method:** a polite crawler (`src/data/scrape_riyasewana.py`): one request at a time, at least "
+        "- **Method:** polite crawlers (`src/data/scrape_riyasewana.py`, `src/data/scrape_ikman.py`): "
+        f"one request at a time, at least "
         f"{DELAY_S:g} s between requests, an honest User-Agent (`{USER_AGENT}`), every page cached so nothing is "
-        "fetched twice. The site's `robots.txt` allows crawling; the paths it disallows are never requested.",
+        "fetched twice. Each site's `robots.txt` allows crawling; the paths it disallows are never requested.",
         f"- **Sample:** the search pages of each model, then detail pages for the newest {DETAIL_CAP} listings per "
         "model (DECISIONS D13).",
         *([f"- **Coverage:** {coverage}"] if coverage else []),
@@ -167,7 +169,7 @@ def render_card(
         "",
         "## Terms of use and takedown",
         "",
-        "riyasewana.com's terms say no material may be copied, republished or distributed without written "
+        "Both sites' terms say no material may be copied, republished or distributed without written "
         "permission; they do not mention automated access. The author decided (DECISIONS D10) to use the data for "
         "university coursework and to publish **structured facts only**: no ad titles, descriptions, photos, "
         "seller names, phone numbers, emails or URLs. Listing IDs are one-way hashes. Descriptions were read "
@@ -245,7 +247,8 @@ def render_card(
         "## Licence",
         "",
         f"The compilation and derived columns are shared under **{DATASET_LICENSE}** for non-commercial research and "
-        "teaching, crediting riyasewana.com as the original source. The ads themselves remain the work of the site "
+        "teaching, crediting riyasewana.com and ikman.lk as the original sources. "
+        "The ads themselves remain the work of the site "
         "and its users; check the site's terms before any other use. The project code is MIT-licensed.",
         "",
         f"Code and full documentation: {REPO_URL}/tree/main/used%20car%20price",

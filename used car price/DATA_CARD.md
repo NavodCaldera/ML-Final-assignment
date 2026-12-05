@@ -1,4 +1,4 @@
-# Data Card: Sri Lanka Used Car Asking Prices (riyasewana.com, 2026)
+# Data Card: Sri Lanka Used Car Asking Prices (riyasewana.com + ikman.lk, 2026)
 
 **File:** `used_cars_lk.csv` · **Rows:** 2,827 · **Columns:** 30 · **Models:** 13 · **Ads posted:** 2026-10-07 to 2026-12-05 · **Scraped:** 2026-12-05
 
@@ -10,15 +10,15 @@ One row per used passenger car advertised for sale in Sri Lanka, with its **aski
 
 ## Source and collection
 
-- **Source:** listings on [riyasewana.com](https://riyasewana.com), a Sri Lankan vehicle marketplace. All credit for the underlying ads goes to the site and its users.
-- **Method:** a polite crawler (`src/data/scrape_riyasewana.py`): one request at a time, at least 3 s between requests, an honest User-Agent (`CM3720-student-project/0.1 (university coursework)`), every page cached so nothing is fetched twice. The site's `robots.txt` allows crawling; the paths it disallows are never requested.
+- **Source:** listings on [riyasewana.com](https://riyasewana.com) and [ikman.lk](https://ikman.lk), two Sri Lankan marketplaces (ikman added in DECISIONS D25); cars listed on both are kept once. All credit for the underlying ads goes to the site and its users.
+- **Method:** polite crawlers (`src/data/scrape_riyasewana.py`, `src/data/scrape_ikman.py`): one request at a time, at least 3 s between requests, an honest User-Agent (`CM3720-student-project/0.1 (university coursework)`), every page cached so nothing is fetched twice. Each site's `robots.txt` allows crawling; the paths it disallows are never requested.
 - **Sample:** the search pages of each model, then detail pages for the newest 200 listings per model (DECISIONS D13).
 - **Coverage:** Rows exist for 13 of the 19 models the scraper was set up for; no rows for Toyota Yaris, Honda Civic, Honda Vezel, Toyota Raize, Toyota C-HR, Nissan X-Trail (not collected, or no rows left after cleaning).
 - **Collection dates:** pages scraped 2026-12-05; ads posted 2026-10-07 to 2026-12-05.
 
 ## Terms of use and takedown
 
-riyasewana.com's terms say no material may be copied, republished or distributed without written permission; they do not mention automated access. The author decided (DECISIONS D10) to use the data for university coursework and to publish **structured facts only**: no ad titles, descriptions, photos, seller names, phone numbers, emails or URLs. Listing IDs are one-way hashes. Descriptions were read locally only to derive the keyword flags and are not included.
+Both sites' terms say no material may be copied, republished or distributed without written permission; they do not mention automated access. The author decided (DECISIONS D10) to use the data for university coursework and to publish **structured facts only**: no ad titles, descriptions, photos, seller names, phone numbers, emails or URLs. Listing IDs are one-way hashes. Descriptions were read locally only to derive the keyword flags and are not included.
 
 **Takedown:** if you own content in this dataset and want it removed, open an issue at https://github.com/NavodCaldera/ML-Final-assignment/issues and it will be removed promptly.
 
@@ -52,8 +52,8 @@ riyasewana.com's terms say no material may be copied, republished or distributed
 
 | Column | Meaning | Unit | How it was derived | Missing |
 |---|---|---|---|---|
-| `listing_id` | Anonymous listing ID | - | SHA-256 of `riyasewana:<site listing number>`; the URL is not kept | 0.0% |
-| `source` | Website the listing came from | - | always `riyasewana` in this version | 0.0% |
+| `listing_id` | Anonymous listing ID | - | SHA-256 of `<source>:<site listing number>`; the URL is not kept | 0.0% |
+| `source` | Website the listing came from | - | `riyasewana` or `ikman` | 0.0% |
 | `posted_at` | Date the ad was posted or last bumped | date | the listing's *Ad Date* field | 0.0% |
 | `scraped_at` | Date the page was downloaded | date | date of the cached page file (UTC) | 0.0% |
 | `make` | Manufacturer | - | canonical name from `model_specs.csv` | 0.0% |
@@ -128,6 +128,6 @@ The same car is often reposted with an edited price. Listings are linked when th
 
 ## Licence
 
-The compilation and derived columns are shared under **CC BY-NC-SA 4.0** for non-commercial research and teaching, crediting riyasewana.com as the original source. The ads themselves remain the work of the site and its users; check the site's terms before any other use. The project code is MIT-licensed.
+The compilation and derived columns are shared under **CC BY-NC-SA 4.0** for non-commercial research and teaching, crediting riyasewana.com and ikman.lk as the original sources. The ads themselves remain the work of the site and its users; check the site's terms before any other use. The project code is MIT-licensed.
 
 Code and full documentation: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price

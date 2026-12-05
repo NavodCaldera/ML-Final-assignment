@@ -44,7 +44,7 @@ The target is `log(asking price)`, so errors are relative. Decisions and their r
 
 ## Data
 
-Used passenger car listings from [riyasewana.com](https://riyasewana.com) (credited as the source). The scraper is
+Used passenger car listings from [riyasewana.com](https://riyasewana.com) and [ikman.lk](https://ikman.lk) (credited as the sources). The scraper is
 set up for the models in `src/config.py`; which of them the dataset actually covers, the collection dates, the record
 count, the column dictionary, cleaning steps and limitations are all in [DATA_CARD.md](DATA_CARD.md), generated from
 the data by `python -m src.data.data_card`. Only **structured facts** are published: no titles, descriptions,
@@ -140,7 +140,7 @@ Deployment, dataset publishing and the submission ZIP: [docs/DEPLOYMENT.md](docs
 
 ## Credits
 
-- Listings: [riyasewana.com](https://riyasewana.com). Takedown requests: open an issue on this repository.
+- Listings: [riyasewana.com](https://riyasewana.com) and [ikman.lk](https://ikman.lk). Takedown requests: open an issue on this repository.
 - Excise rates: Gazette Extraordinary 2418/43, 2421/42 and 2434/04 (2025), [documents.gov.lk](https://www.documents.gov.lk).
 - Body types: Wikipedia model pages (linked in `data/reference/model_specs.csv`).
 - Libraries: scikit-learn, CatBoost, LightGBM, Optuna, SHAP, Streamlit, pandas, BeautifulSoup.
