@@ -1,3 +1,0 @@
-# Streamlit Community Cloud looks for the Python requirements next to the main file (this folder) or at the
-# repository root. The project sits in a subfolder of the repository, so this file points to the real list.
--r ../requirements.txt
