@@ -21,9 +21,10 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.config import INTERIM_DIR, PROCESSED_DIR, RANDOM_STATE, REPORTS_DIR, TIER2
+from src.config import EXCLUDED_MODELS, INTERIM_DIR, PROCESSED_DIR, RANDOM_STATE, REPORTS_DIR, TIER2
 from src.data.clean import clean, load_specs
 from src.data.dedupe import assign_dup_groups, keep_latest
+from src.data.outliers import flag_price_outliers
 from src.features.build_features import add_features
 from src.features.tax import load_tax_table
 
@@ -32,9 +33,10 @@ OUT_FULL = PROCESSED_DIR / "used_cars_lk_full.parquet"
 SUMMARY = REPORTS_DIR / "cleaning_summary.json"
 
 PUBLISHED_COLUMNS = [
-    "listing_id", "source", "posted_at", "scraped_at", "make", "model", "body_type", "yom", "age", "mileage_km",
+    "listing_id", "source", "posted_at", "scraped_at", "make", "model", "generation", "body_type", "yom", "age",
+    "mileage_km",
     "km_per_year", "engine_cc", "fuel_type", "transmission", "condition", "town", "n_options", "is_negotiable",
-    *TIER2, "excise_estimate_lkr", "price_lkr", "log_price", "dup_group", "split",
+    *TIER2, "excise_estimate_lkr", "price_lkr", "log_price", "dup_group", "split", "price_outlier",
 ]
 
 
@@ -55,10 +57,14 @@ def grouped_split(df: pd.DataFrame, sizes=(0.70, 0.15, 0.15), seed: int = RANDOM
 def main() -> None:
     parsed = pd.read_csv(INTERIM_DIR / "parsed_listings.csv")
     cleaned, reasons = clean(parsed, load_specs())
+    excluded = cleaned["model"].isin(EXCLUDED_MODELS)
+    reasons["excluded_model_too_few_listings"] = int(excluded.sum())
+    cleaned = cleaned[~excluded].reset_index(drop=True)
     cleaned["dup_group"] = assign_dup_groups(cleaned)
     cleaned["split"] = grouped_split(cleaned)
     full = add_features(cleaned, load_tax_table())
-    final = keep_latest(full)
+    final = keep_latest(full).reset_index(drop=True)
+    final["price_outlier"] = flag_price_outliers(final, final["split"] == "train")
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     full.to_parquet(OUT_FULL, index=False)
@@ -72,6 +78,8 @@ def main() -> None:
         "final_rows": len(final),
         "rows_per_split": final["split"].value_counts().to_dict(),
         "rows_per_model": final["model_key"].value_counts().to_dict(),
+        "train_price_outliers_dropped": int((final["price_outlier"] & (final["split"] == "train")).sum()),
+        "price_outliers_by_model": final[final["price_outlier"]]["model"].value_counts().to_dict(),
         "excise_available_share": round(float(final["excise_estimate_lkr"].notna().mean()), 3),
     }
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)

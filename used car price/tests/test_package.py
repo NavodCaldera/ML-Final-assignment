@@ -16,12 +16,13 @@ def _dataset(n: int = 6) -> pd.DataFrame:
         rows.append({
             "listing_id": f"{i:x}" * 64 if i < 16 else "a" * 64, "source": "riyasewana",
             "posted_at": f"2026-11-{10 + i:02d}", "scraped_at": "2026-12-05", "make": "Toyota",
-            "model": "Aqua" if i % 2 else "Vitz", "body_type": "hatchback", "yom": 2015, "age": 11,
+            "model": "Aqua" if i % 2 else "Vitz", "generation": "Aqua" if i % 2 else "Vitz",
+            "body_type": "hatchback", "yom": 2015, "age": 11,
             "mileage_km": 100_000.0, "km_per_year": 9_090.9, "engine_cc": 1500.0, "fuel_type": "hybrid",
             "transmission": "automatic", "condition": "registered", "town": "Homagama", "n_options": 3,
             "is_negotiable": True, "one_owner": 1, "owners_n": 1, "agent_maintained": 0, "accident_free_claim": 1,
             "leased": 0, "modified": 0, "good_condition_claim": 0, "excise_estimate_lkr": None,
-            "price_lkr": 7_500_000.0, "log_price": 15.83, "dup_group": i, "split": "train",
+            "price_lkr": 7_500_000.0, "log_price": 15.83, "dup_group": i, "split": "train", "price_outlier": False,
         })
     return pd.DataFrame(rows)[PUBLISHED_COLUMNS]
 

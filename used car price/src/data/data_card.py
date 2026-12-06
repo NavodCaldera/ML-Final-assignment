@@ -32,6 +32,10 @@ COLUMN_DOCS: dict[str, tuple[str, str, str]] = {
     "scraped_at": ("Date the page was downloaded", "date", "date of the cached page file (UTC)"),
     "make": ("Manufacturer", "-", "canonical name from `model_specs.csv`"),
     "model": ("Model name", "-", "canonical name from `model_specs.csv` (one of the scraped models)"),
+    "generation": (
+        "Model generation", "-",
+        "make + model + year looked up in `generations.csv` (D51); the model name when not listed",
+    ),
     "body_type": ("Body type", "-", "model-level lookup in `model_specs.csv` (Wikipedia)"),
     "yom": ("Year of manufacture", "year", "the listing's *Year* field"),
     "age": ("Age of the car", "years", "scrape year - `yom`"),
@@ -60,6 +64,11 @@ COLUMN_DOCS: dict[str, tuple[str, str, str]] = {
     "price_lkr": ("Asking price (the target)", "LKR", "price box: 'Rs. 7,500,000', '75 lakhs', '7.5M'"),
     "log_price": ("Natural log of the asking price", "ln(LKR)", "ln(`price_lkr`); the models predict this"),
     "dup_group": ("Duplicate-group ID", "-", "listings linked by fingerprint or near-identical text share an ID"),
+    "price_outlier": (
+        "Price far from similar cars", "bool",
+        "robust z > 3.5 vs peers (model, generation, 3-year band), stats from train rows (D52); flagged train rows "
+        "are not used for training",
+    ),
     "split": ("Train / validation / test label", "-", "grouped 70 / 15 / 15 split by `dup_group` within each model"),
 }
 
