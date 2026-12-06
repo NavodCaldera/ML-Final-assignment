@@ -6,7 +6,6 @@
   "fuel_type",
   "transmission",
   "condition",
-  "town",
   "age",
   "mileage_km",
   "km_per_year",

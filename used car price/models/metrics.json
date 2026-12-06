@@ -1,272 +1,277 @@
 {
   "validation": {
     "catboost": {
-      "mae_lkr": 385022.5752157049,
-      "rmse_lkr": 557293.4251672776,
-      "mape": 0.07212113884278659,
-      "median_ape": 0.0446613138540872,
-      "r2_log": 0.9719217570627945,
-      "rmse_log": 0.10861488225414523,
-      "n": 830
+      "mae_lkr": 419544.6250372777,
+      "rmse_lkr": 703335.4904048801,
+      "mape": 0.053808091698481234,
+      "median_ape": 0.04093062651963815,
+      "r2_log": 0.9600112991018549,
+      "rmse_log": 0.0773784465052153,
+      "n": 850
     },
     "lightgbm": {
-      "mae_lkr": 376162.0889650359,
-      "rmse_lkr": 537566.7958957095,
-      "mape": 0.07241865597055677,
-      "median_ape": 0.0429601224834765,
-      "r2_log": 0.9708916974146651,
-      "rmse_log": 0.11058922447185399,
-      "n": 830
+      "mae_lkr": 433061.45722675114,
+      "rmse_lkr": 725071.2513002993,
+      "mape": 0.05556616711724142,
+      "median_ape": 0.04239976952750345,
+      "r2_log": 0.957573084097197,
+      "rmse_log": 0.07970252682442452,
+      "n": 850
     },
     "voting": {
-      "mae_lkr": 371212.3948467444,
-      "rmse_lkr": 534370.3232042809,
-      "mape": 0.07082568984825079,
-      "median_ape": 0.042208561670067375,
-      "r2_log": 0.9721980595778085,
-      "rmse_log": 0.10807915143817302,
-      "n": 830
+      "mae_lkr": 420938.3234951343,
+      "rmse_lkr": 706801.5997231017,
+      "mape": 0.053924126435639805,
+      "median_ape": 0.04202228420091987,
+      "r2_log": 0.9597848777481212,
+      "rmse_log": 0.07759720082639925,
+      "n": 850
     },
     "stacking": {
-      "mae_lkr": 370860.9726937822,
-      "rmse_lkr": 533420.468455332,
-      "mape": 0.07082215318822246,
-      "median_ape": 0.0421888155816135,
-      "r2_log": 0.9722143914153709,
-      "rmse_log": 0.10804740202752817,
-      "n": 830
+      "mae_lkr": 420446.35969553667,
+      "rmse_lkr": 706808.2377143246,
+      "mape": 0.05384509996546335,
+      "median_ape": 0.04169987442550009,
+      "r2_log": 0.9598229091416789,
+      "rmse_log": 0.07756050035691923,
+      "n": 850
     }
   },
   "test": {
-    "mae_lkr": 422647.73342437204,
-    "rmse_lkr": 844336.713094626,
-    "mape": 0.09665457975177512,
-    "median_ape": 0.04510680853162707,
-    "r2_log": 0.9286459917151623,
-    "rmse_log": 0.1667989686946119,
-    "n": 833
+    "mae_lkr": 394074.78469703626,
+    "rmse_lkr": 824638.8338054912,
+    "mape": 0.050516116161927034,
+    "median_ape": 0.03616828199814897,
+    "r2_log": 0.956598859434916,
+    "rmse_log": 0.07859298423029812,
+    "n": 846
   },
-  "chosen": "stacking",
+  "chosen": "catboost",
   "selection": "lowest validation RMSE of log price among catboost, lightgbm, voting, stacking",
   "test_segments": {
     "model": {
       "Allion": {
         "n": 20,
-        "mape": 0.050786368633425685,
-        "median_ape": 0.05529659951140392
+        "mape": 0.04469423656202117,
+        "median_ape": 0.04221045890797348
       },
       "Alto": {
-        "n": 53,
-        "mape": 0.06242257210228722,
-        "median_ape": 0.036221567573349336
+        "n": 106,
+        "mape": 0.040038465914108645,
+        "median_ape": 0.025340484682172246
       },
       "Aqua": {
-        "n": 56,
-        "mape": 0.044726430671879265,
-        "median_ape": 0.03569912460497082
+        "n": 75,
+        "mape": 0.04988736424424942,
+        "median_ape": 0.035685559681207485
       },
       "Axio": {
         "n": 95,
-        "mape": 0.04929541674019957,
-        "median_ape": 0.029354021314578833
+        "mape": 0.05422169889804157,
+        "median_ape": 0.04329059620314451
       },
       "Corolla": {
-        "n": 124,
-        "mape": 0.20592748304932135,
-        "median_ape": 0.08029470977295412
+        "n": 50,
+        "mape": 0.08312368562172943,
+        "median_ape": 0.037807406314749166
       },
       "Fit": {
         "n": 87,
-        "mape": 0.05742772894700456,
-        "median_ape": 0.0440648724235046
+        "mape": 0.05623176447561281,
+        "median_ape": 0.047292660824357145
       },
       "Grace": {
         "n": 2,
-        "mape": 0.061093235233456625,
-        "median_ape": 0.061093235233456625
+        "mape": 0.06720921519958145,
+        "median_ape": 0.06720921519958145
       },
       "Lancer": {
-        "n": 66,
-        "mape": 0.3369379551074068,
-        "median_ape": 0.15933103734042342
+        "n": 15,
+        "mape": 0.06771230530867096,
+        "median_ape": 0.046254638648269335
       },
       "Premio": {
-        "n": 72,
-        "mape": 0.04237902934315488,
-        "median_ape": 0.035031611405440255
+        "n": 71,
+        "mape": 0.03875290194889947,
+        "median_ape": 0.03373852651870893
       },
       "Prius": {
-        "n": 46,
-        "mape": 0.05725680825514375,
-        "median_ape": 0.03387716872159157
+        "n": 54,
+        "mape": 0.059976347836640465,
+        "median_ape": 0.04329826261208158
       },
       "Swift": {
-        "n": 56,
-        "mape": 0.04793625726908927,
-        "median_ape": 0.03706340874883561
+        "n": 69,
+        "mape": 0.055457048091455775,
+        "median_ape": 0.03772812259557452
       },
       "Vitz": {
-        "n": 61,
-        "mape": 0.05114549921629851,
-        "median_ape": 0.04425442638983163
+        "n": 88,
+        "mape": 0.0396914627571665,
+        "median_ape": 0.03164269270961359
       },
       "Wagon R": {
-        "n": 95,
-        "mape": 0.04863869005712368,
-        "median_ape": 0.04224487991745416
+        "n": 114,
+        "mape": 0.04559687524768517,
+        "median_ape": 0.03513182456278151
       }
     },
     "fuel_type": {
       "diesel": {
-        "n": 31,
-        "mape": 0.09581486315731015,
-        "median_ape": 0.07662630371439864
+        "n": 5,
+        "mape": 0.0962188011316378,
+        "median_ape": 0.09914852225595058
       },
       "hybrid": {
-        "n": 259,
-        "mape": 0.05111546183929393,
-        "median_ape": 0.037795014078136534
+        "n": 308,
+        "mape": 0.05239750341577202,
+        "median_ape": 0.039723851336290875
       },
       "petrol": {
-        "n": 543,
-        "mape": 0.11842375609387648,
-        "median_ape": 0.04716651040237923
+        "n": 533,
+        "mape": 0.049000204906706,
+        "median_ape": 0.03313970531251362
       }
     },
     "price_band": {
       "< 5M": {
-        "n": 212,
-        "mape": 0.2308772764905902,
-        "median_ape": 0.0721865453915064
+        "n": 147,
+        "mape": 0.05861295161812745,
+        "median_ape": 0.031974651459546005
       },
       "5-10M": {
-        "n": 502,
-        "mape": 0.0497658484953675,
-        "median_ape": 0.03884582766070987
+        "n": 572,
+        "mape": 0.047315136304852436,
+        "median_ape": 0.035810189360654984
       },
       "10-20M": {
-        "n": 117,
-        "mape": 0.05441263375783409,
-        "median_ape": 0.042355790005897793
+        "n": 124,
+        "mape": 0.052302232724450004,
+        "median_ape": 0.045171755593007706
       },
       ">= 20M": {
-        "n": 2,
-        "mape": 0.10927411144123549,
-        "median_ape": 0.10927411144123549
+        "n": 3,
+        "mape": 0.1902651869727123,
+        "median_ape": 0.033855491403827626
       }
     }
+  },
+  "test_without_flagged_prices": {
+    "mae_lkr": 366899.5935597837,
+    "rmse_lkr": 541996.0162532663,
+    "mape": 0.04885543434186704,
+    "median_ape": 0.03590295169964858,
+    "r2_log": 0.9621039211715205,
+    "rmse_log": 0.07141485309043596,
+    "n": 837,
+    "flagged_left_out": 9
   },
   "params_source": {
     "catboost": "tuning_results.json",
     "lightgbm": "tuning_results.json"
   },
-  "stacking_weights": {
-    "intercept": -0.04250004518572048,
-    "catboost": 0.5483509760139952,
-    "lightgbm": 0.45443664810281287
-  },
   "intervals": {
-    "coverage": 0.7971188475390156,
-    "mean_width_lkr": 2024732.9105616342,
+    "coverage": 0.8238770685579196,
+    "mean_width_lkr": 1319261.7005800884,
     "target": 0.8,
-    "n_test": 833,
-    "cqr_offset": 0.003422529575914268,
-    "coverage_before_cqr": 0.7719087635054022,
-    "mean_width_lkr_before_cqr": 1965829.6740534853,
-    "n_calibration": 830,
-    "coverage_global_offset": 0.7827130852340937,
-    "mean_width_lkr_global_offset": 2012550.3756959618,
+    "n_test": 846,
+    "cqr_offset": 0.010176932377783388,
+    "coverage_before_cqr": 0.7446808510638298,
+    "mean_width_lkr_before_cqr": 1137514.9819822474,
+    "n_calibration": 850,
+    "coverage_global_offset": 0.8132387706855791,
+    "mean_width_lkr_global_offset": 1289228.1955188015,
     "per_model": {
       "Allion": {
         "n": 20,
-        "coverage_global": 0.8,
-        "coverage_mondrian": 0.8,
-        "mean_width_lkr": 1950438.9843681075,
-        "offset": 0.003422529575914268
+        "coverage_global": 0.75,
+        "coverage_mondrian": 0.75,
+        "mean_width_lkr": 1490158.71604298,
+        "offset": 0.010176932377783388
       },
       "Alto": {
-        "n": 53,
-        "coverage_global": 0.8301886792452831,
-        "coverage_mondrian": 0.7735849056603774,
-        "mean_width_lkr": 920212.66462792,
-        "offset": -0.00819801332647252
+        "n": 106,
+        "coverage_global": 0.8018867924528302,
+        "coverage_mondrian": 0.8018867924528302,
+        "mean_width_lkr": 527069.3689279717,
+        "offset": 0.00859373272899866
       },
       "Aqua": {
-        "n": 56,
-        "coverage_global": 0.7142857142857143,
-        "coverage_mondrian": 0.75,
-        "mean_width_lkr": 1499265.186876776,
-        "offset": 0.010371535496993545
+        "n": 75,
+        "coverage_global": 0.7466666666666667,
+        "coverage_mondrian": 0.7733333333333333,
+        "mean_width_lkr": 1281259.2848700185,
+        "offset": 0.013903233227663847
       },
       "Axio": {
         "n": 95,
         "coverage_global": 0.8210526315789474,
-        "coverage_mondrian": 0.9157894736842105,
-        "mean_width_lkr": 2316944.532570741,
-        "offset": 0.012619989010893562
+        "coverage_mondrian": 0.8210526315789474,
+        "mean_width_lkr": 1736234.01462801,
+        "offset": 0.010432365350370176
       },
       "Corolla": {
-        "n": 124,
-        "coverage_global": 0.8306451612903226,
-        "coverage_mondrian": 0.8387096774193549,
-        "mean_width_lkr": 2469940.2970273537,
-        "offset": 0.005293080220384994
+        "n": 50,
+        "coverage_global": 0.78,
+        "coverage_mondrian": 0.84,
+        "mean_width_lkr": 2298409.637115849,
+        "offset": 0.034328720014958236
       },
       "Fit": {
         "n": 87,
-        "coverage_global": 0.8505747126436781,
-        "coverage_mondrian": 0.8390804597701149,
-        "mean_width_lkr": 1542104.5888070827,
-        "offset": -0.00790806898545604
+        "coverage_global": 0.8735632183908046,
+        "coverage_mondrian": 0.8045977011494253,
+        "mean_width_lkr": 1444160.6226219612,
+        "offset": -0.008165810141814944
       },
       "Grace": {
         "n": 2,
         "coverage_global": 0.5,
         "coverage_mondrian": 0.5,
-        "mean_width_lkr": 1977307.38405935,
-        "offset": 0.003422529575914268
+        "mean_width_lkr": 1087747.1382035795,
+        "offset": 0.010176932377783388
       },
       "Lancer": {
-        "n": 66,
-        "coverage_global": 0.696969696969697,
-        "coverage_mondrian": 0.7575757575757576,
-        "mean_width_lkr": 2755354.683770606,
-        "offset": 0.05538842108256681
+        "n": 15,
+        "coverage_global": 0.8666666666666667,
+        "coverage_mondrian": 0.8666666666666667,
+        "mean_width_lkr": 1432523.2751336943,
+        "offset": 0.010176932377783388
       },
       "Premio": {
-        "n": 72,
-        "coverage_global": 0.8333333333333334,
-        "coverage_mondrian": 0.8194444444444444,
-        "mean_width_lkr": 4333261.945296723,
-        "offset": -0.005365930220644799
+        "n": 71,
+        "coverage_global": 0.8309859154929577,
+        "coverage_mondrian": 0.8309859154929577,
+        "mean_width_lkr": 1637820.9409723117,
+        "offset": 0.006083672545980079
       },
       "Prius": {
-        "n": 46,
-        "coverage_global": 0.717391304347826,
-        "coverage_mondrian": 0.6956521739130435,
-        "mean_width_lkr": 2331191.277547832,
-        "offset": -0.005958554546239725
+        "n": 54,
+        "coverage_global": 0.8703703703703703,
+        "coverage_mondrian": 0.9629629629629629,
+        "mean_width_lkr": 2369263.9245138806,
+        "offset": 0.03333791937627595
       },
       "Swift": {
-        "n": 56,
-        "coverage_global": 0.8035714285714286,
-        "coverage_mondrian": 0.8571428571428571,
-        "mean_width_lkr": 1177335.905793789,
-        "offset": 0.011803447131340405
+        "n": 69,
+        "coverage_global": 0.7391304347826086,
+        "coverage_mondrian": 0.7391304347826086,
+        "mean_width_lkr": 945874.6712512509,
+        "offset": 0.013243028449497984
       },
       "Vitz": {
-        "n": 61,
-        "coverage_global": 0.639344262295082,
-        "coverage_mondrian": 0.6229508196721312,
-        "mean_width_lkr": 1027960.9238294382,
-        "offset": 0.0019511006031240896
+        "n": 88,
+        "coverage_global": 0.8522727272727273,
+        "coverage_mondrian": 0.8522727272727273,
+        "mean_width_lkr": 861068.6726521023,
+        "offset": 0.011665659306604681
       },
       "Wagon R": {
-        "n": 95,
-        "coverage_global": 0.7684210526315789,
-        "coverage_mondrian": 0.7684210526315789,
-        "mean_width_lkr": 1269937.6491018985,
-        "offset": 0.0023611325879926426
+        "n": 114,
+        "coverage_global": 0.8157894736842105,
+        "coverage_mondrian": 0.8596491228070176,
+        "mean_width_lkr": 1051714.5599894489,
+        "offset": 0.014971773087518514
       }
     },
     "method": "q10 / q90: LightGBM quantile objective (alpha 0.1 / 0.9, unconstrained: LightGBM forbids monotone constraints with it); q50: monotonic LightGBM (L2 on log price); tuned LightGBM settings; fitted on train; CQR offset per car model (Mondrian, D53; global offset for models with < 40 validation cars) from validation; coverage on test"
