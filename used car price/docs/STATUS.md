@@ -36,9 +36,9 @@ made so far, with its reason: [DECISIONS.md](DECISIONS.md) (D1-D63).
 * Test, scored once (846 cars): MAPE 5.05 %, median error 3.6 %, R² (log) 0.957; 80 % range covers 82.4 % of test
   cars (mean width Rs. 1.32 M). Without the 9 test cars whose price the train-learned outlier rule flags: MAPE 4.9 %
   (reported only). Hardest models: Corolla 8.3 %, Lancer 6.8 %.
-* The app uses the monotonic LightGBM quantile models (validation MAPE 5.56 % vs CatBoost 5.38 %; its own test
-  MAPE 5.15 %, report-only) so prices never rise with age or mileage with the other inputs held fixed (km per year
-  is not constrained).
+* The app uses the chosen CatBoost (D66): central price = final_model.joblib, range = CatBoost q10 / q90 quantile
+  models fitted on train, CQR-calibrated on validation (test coverage 81.9 %). Shown values, after range ordering,
+  score test MAPE 5.08 % (report-only).
 * 12-model grouped CV (train split): voting 5.21 %, CatBoost 5.26 %, gradient boosting 5.31 %, random forest
   5.33 %, LightGBM 5.33 %, ..., linear regression 6.46 %, kNN 7.97 %.
 
