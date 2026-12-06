@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,7 +31,12 @@ another retrain and re-score; DECISIONS D65): the price-outlier rule falls back 
 is thin, so most 2021+ Aquas, Swifts, Priuses and Fits were left out of training (the newest imports are therefore
 under-represented); about 10 near-duplicate listings with differently spelled towns sit in different splits; some
 placeholder mileages (12345, 123456) remain; the engine and fuel rules do not depend on the year (e.g. a 2013
-Prius listed at 2,000 cc passes); and the mileage guarantee holds only with km per year fixed.</li>"""
+Prius listed at 2,000 cc passes).</li>
+<li><b>Price does not always fall with mileage.</b> CatBoost has no monotone constraint. Adding 10,000 km to each
+test car (and updating km per year) raises the predicted price for 32 % of cars, by a median change of −0.2 %, i.e.
+tiny either way; adding a year of age raises it for 3 %. The monotonic LightGBM did no better (36 % and 3 %), because
+km per year is derived from mileage and is not constrained, so switching the app to CatBoost lost nothing
+(D66).</li>"""
 
 AUTHOR = os.environ.get("REPORT_AUTHOR", "H. N. C. Caldera (Helessage Navod Chamindu Caldera) · 235511M")
 REPO_URL = "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price"
@@ -64,6 +70,7 @@ def load():
         "s": j(REPORTS / "cleaning_summary.json"),
         "shap": j(MODELS / "shap_summary.json"),
         "cmp": j(MODELS / "model_comparison.json"),
+        "st": j(MODELS / "report_stats.json"),
         "df": pd.read_csv(ROOT / "data/processed/used_cars_lk.csv"),
     }
 
@@ -128,13 +135,16 @@ CSS_REPORT = """
 body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d2433; }
 h1 { font-size: 21pt; margin: 0 0 4px; } h2 { font-size: 13.5pt; border-bottom: 2px solid #2b5797; padding-bottom: 2px;
 margin-top: 18px; color: #2b5797; } h3 { font-size: 11pt; margin-bottom: 4px; }
-table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.5pt; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.5pt; page-break-inside: avoid; }
 th, td { border: 1px solid #c8cfdb; padding: 3px 6px; text-align: left; } th { background: #eef2f8; }
 tr.hl td { background: #fff6d6; font-weight: 600; }
 .links td:first-child { width: 22%; font-weight: 600; } .sub { color: #555; margin: 0 0 10px; }
 figure { margin: 8px 0; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 100%; max-height: 72mm; }
 h2, h3 { page-break-after: avoid; }
+body { counter-reset: fig; } figure { counter-increment: fig; }
+figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 600; color: #333; }
+.abstract { background: #f7f9fc; border: 1px solid #d5ddea; padding: 6px 10px; margin: 8px 0; }
 figcaption { font-size: 9pt; color: #555; } .two { display: flex; gap: 8px; } .two figure { flex: 1; }
 code { font-size: 9pt; background: #f3f5f9; padding: 0 3px; }
 .theory { background: #f4f7fb; border-left: 3px solid #2b5797; padding: 5px 10px; margin: 8px 0; font-size: 9.8pt;
@@ -170,7 +180,28 @@ def report_html(d):
     test, iv = f["test"], f["iv"]
     tiers = a["tiers"]
     lc = a["leakage_check"]
-    removed = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in f["removed"].items())
+    set_missing = {k: v for k, v in f["removed"].items() if "set_missing" in k or "not_valid" in k}
+    dropped = {k: v for k, v in f["removed"].items() if k not in set_missing and k != "yom_after_production_end"}
+    removed = ", ".join(f"{k.replace('_', ' ')} {v:,}" for k, v in dropped.items())
+    missing_txt = ", ".join(f"{k.replace('_set_missing', '').replace('_', ' ')} {v:,}" for k, v in set_missing.items())
+    ci = d["st"]["bootstrap_test_ci"]
+
+    def ci_row(label, k, fmt):
+        c = ci[k]
+        return f"<tr><td>{label}</td><td>{fmt(c['value'])}</td><td>{fmt(c['low'])} to {fmt(c['high'])}</td></tr>"
+
+    ci_rows = "".join([
+        ci_row("MAPE", "mape", pct), ci_row("Median APE", "median_ape", pct),
+        ci_row("MAE (LKR)", "mae_lkr", lambda v: f"{v:,.0f}"), ci_row("RMSE (log)", "rmse_log", lambda v: f"{v:.3f}"),
+        ci_row("Cars within ±10 %", "within_10pct", lambda v: pct(v, 0)),
+    ])
+    t_rows = "".join(
+        f"<tr><td>CatBoost vs {html.escape(r['b'])}</td><td>{r['mean_diff_pct_points']:+.2f}</td>"
+        f"<td>{r['t']:.1f}</td><td>{r['p']:.4f}</td></tr>"
+        for r in d["st"]["paired_t_tests_cv_folds"]
+    )
+    wf = m["test_without_flagged_prices"]
+    rmse_val = {k: v["rmse_lkr"] for k, v in {**b["validation"], **m["validation"]}.items()}
     per_model = ", ".join(f"{k.split('/')[1].title()} {v}" for k, v in f["per_model"].items())
     src = " and ".join(f"{k} {v:,}" for k, v in f["sources"].items())
     seg = m["test_segments"]["model"]
@@ -185,7 +216,7 @@ the ads do not show, and are not what most buyers compare (DECISIONS D58).</li>"
     worst_txt = ", ".join(f"{k} ({pct(v['mape'])}, n = {v['n']})" for k, v in worst)
     pb = m["test_segments"]["price_band"]
     at = (m.get("app_model") or {}).get("test")
-    app_row = (f"<tr><td>App model (LightGBM q50)</td><td>{at['mae_lkr']:,.0f}</td><td>{pct(at['mape'])}</td>"
+    app_row = (f"<tr><td>As shown in the app</td><td>{at['mae_lkr']:,.0f}</td><td>{pct(at['mape'])}</td>"
                f"<td>{pct(at['median_ape'])}</td><td>{at['r2_log']:.3f}</td><td>{at['rmse_log']:.3f}</td></tr>"
                if at else "")
     top = shap_top(d["shap"])
@@ -205,7 +236,8 @@ the ads do not show, and are not what most buyers compare (DECISIONS D58).</li>"
             f"The difference is not uniform: on the median error the simple {best_med[0].replace('_', ' ')} "
             f"({pct(best_med[1]['median_ape'])}) is as good as the complex model "
             f"({pct(chosen_val['median_ape'])}). For a typical, common car a simple average is already close; the "
-            "complex model's advantage is on unusual cars, where it makes far fewer large errors (RMSE in rupees)."
+            "complex model's advantage is on unusual cars, where it makes far fewer large errors (RMSE in rupees "
+            f"{lkr(rmse_val[f['chosen']])} vs {lkr(rmse_val[best_med[0]])})."
         )
     else:
         median_txt = (
@@ -248,6 +280,15 @@ CM3720 Machine Learning · Individual assignment · {AUTHOR}</p>
 <tr><td>Deployed application</td><td>{APP_URL}</td></tr>
 <tr><td>Published dataset</td><td>{DATA_URL}</td></tr>
 <tr><td>GitHub repository</td><td>{REPO_URL}</td></tr></table>
+<div class="abstract"><b>Abstract.</b> Used car prices in Sri Lanka are hard to judge after imports reopened in
+February 2025. This project collected {f['rows']:,} used-car listings ({f['n_models']} models, made 2000 or later)
+from riyasewana.com and ikman.lk, added an import-excise estimate from the 2025 gazettes, and trained baselines and
+tuned gradient-boosted models with leakage-safe grouped splits. A tuned <b>CatBoost</b> model was chosen on
+validation; on {test['n']} held-out test cars, scored once, it has MAPE <b>{pct(test['mape'])}</b> (95 % CI
+{pct(ci['mape']['low'])}–{pct(ci['mape']['high'])}), median error {pct(test['median_ape'])}, MAE
+{lkr(test['mae_lkr'])}, and {pct(ci['within_10pct']['value'], 0)} of cars are priced within ±10 %. CatBoost
+quantile models with conformal calibration give an 80 % price range that covers {pct(iv['coverage'])} of test cars.
+The deployed Streamlit app turns these into a verdict on an asking price, a SHAP explanation and a tax what-if.</div>
 
 <h2>1. Problem statement</h2>
 <p>Sri Lanka suspended most vehicle imports in 2020 and reopened them in February 2025 under new excise rates set
@@ -257,6 +298,17 @@ application that answers one practical question — <b>is this asking price fair
 The user enters the car's details and the asking price and receives (1) a fair price range (10th, 50th and 90th
 percentile), (2) a verdict (Good deal, Fair, Overpriced or Suspiciously cheap), (3) a SHAP explanation of the price
 and (4) a tax what-if that shows how the car's value would move if the gazette excise rates changed.</p>
+<p><b>Objectives.</b> (1) Build and publish a local dataset collected after the 2025 reopening; (2) beat simple
+baselines with a tuned complex model, evaluated without leakage; (3) give a calibrated range, not only one number;
+(4) explain every prediction; (5) deploy a public app.</p>
+<p><b>Related work and contribution.</b> Earlier Sri Lankan work priced used cars from advertisements with random
+forest and multiple linear regression and served a single fair price in a web app (Jayadeera and Jayamanne, 2019);
+recent work used deep learning for vehicle identification, damage detection and market trends (De Silva et al.,
+2025). International studies used random forests and ensembles on foreign data and also return one price (Pal et
+al., 2017; Longani et al., 2021). This project differs in five ways: the question is <i>whether a listing is worth
+buying</i> (range and verdict, not only a price); the data is from after the 2025 reopening; import excise from the
+2025 gazettes is a feature and a what-if tool; the range is calibrated with conformal prediction; and duplicates are
+removed and the split is grouped, so the scores are not inflated by re-posted ads.</p>
 
 <h2>2. Dataset description</h2>
 <p><b>Source.</b> The data was collected for this project from two Sri Lankan vehicle marketplaces,
@@ -287,18 +339,14 @@ why rows were removed.</figcaption></figure>
 to symmetric, so log price is the target.</figcaption></figure>
 <figure><img src="{FIG}/eda_price_vs_mileage.png"><figcaption>Price falls with mileage, with wide spread at any
 mileage: mileage alone is not enough.</figcaption></figure></div>
-<div class="two">
-<figure><img src="{FIG}/eda_excise_vs_log_price.png"><figcaption>Excise estimate against log price: strongly
-related, but mostly through engine size and model.</figcaption></figure>
-<figure><img src="{FIG}/eda_text_flags.png"><figcaption>How often sellers make each claim, and the price gap it
-goes with.</figcaption></figure></div>
 
 <h2>3. Preprocessing</h2>
 <ul>
 <li><b>Parsing:</b> prices written as "Rs.", "lakhs" or "M", mileage and engine capacity were converted to numbers;
 phone numbers, emails and links were scrubbed from the text before keyword flags were derived.</li>
-<li><b>Cleaning:</b> {f['parsed']:,} parsed listings → {f['clean']:,} usable rows. Removed: {removed}.
-Missing optional values are left blank (the tree models handle them), not used as a reason to drop a row.</li>
+<li><b>Cleaning:</b> {f['parsed']:,} parsed listings → {f['clean']:,} usable rows (Figure 3). Rows removed:
+{removed}. Values set to missing instead of dropping the car: {missing_txt}. Missing optional values are left
+blank (the tree models handle them), not used as a reason to drop a row.</li>
 <li><b>Duplicates:</b> the same car is often posted several times or on both sites. Listings were grouped by a
 fingerprint of their facts plus TF-IDF text similarity above 0.9; {f['dups']} duplicates were removed and the
 latest copy kept.</li>{scope_li}
@@ -308,7 +356,7 @@ train and test: train {f['split']['train']:,}, validation {f['split']['validatio
 <li><b>Target and features:</b> the target is log(price), which makes errors relative and the distribution
 symmetric. Features are in three tiers: (1) ad facts, (2) keyword flags from the description, (3) the excise
 estimate.</li></ul>
-<div class="theory"><b class="t">Theory behind these steps (lectures: Feature Engineering; Generalization and
+<div class="theory"><b class="t">Theory: preprocessing (lectures: Feature Engineering; Generalization and
 evaluation).</b>
 <ul style="margin:2px 0">
 <li><b>Skewed target → log transform.</b> A long right tail lets a few expensive cars dominate a squared loss.
@@ -320,11 +368,13 @@ trees learn a default branch for missing values at each split, so blanks are kep
 (e.g. a 1,000 cc Aqua) are set to missing rather than guessed.</li>
 <li><b>Outliers.</b> A z-score that uses the mean and standard deviation is itself pulled by the outliers it is
 meant to find. The robust z-score uses the median and the median absolute deviation (MAD) of the car's peer group
-(model, generation, year band) in the training rows:</li></ul>
+in the training rows (model + generation + 3-year band; if that group has fewer than 8 training cars, model +
+generation, then model):</li></ul>
 <p class="eq">z<sub>i</sub> = | log p<sub>i</sub> − median | / (1.4826 · MAD), &nbsp; flagged if
-z<sub>i</sub> &gt; 3.5</p>
-<ul style="margin:2px 0"><li>1.4826 makes the MAD equal the standard deviation for normal data. Flags are used only
-to leave cars out of <i>training</i>; validation and test keep every car, so the scores are not flattered.</li>
+z<sub>i</sub> &gt; 3.5 and | log p<sub>i</sub> − median | &gt; 0.4</p>
+<ul style="margin:2px 0"><li>For normal data 1.4826 · MAD is a consistent estimate of the standard deviation; the
+second condition (about −33 % / +49 %) stops tight groups from flagging ordinary prices. Flags are used only to leave
+cars out of <i>training</i>; validation and test keep every car, so the scores are not flattered.</li>
 <li><b>Data leakage and grouped splits.</b> A model must be scored on data it could not have seen. The same car
 re-posted on both sites would put near-identical rows in train and test, and the score would measure memory, not
 generalisation; grouping the split by duplicate group prevents this, and every fitted step (encoders, outlier
@@ -332,19 +382,15 @@ statistics) uses training rows only.</li>
 <li><b>Encoding and scaling.</b> Linear models, kNN and SVR need one-hot encoding and standardised inputs
 (z = (x − μ<sub>train</sub>) / σ<sub>train</sub>) because they use weights or distances. Trees split on thresholds,
 so scaling has no effect on them, and CatBoost and LightGBM take categorical columns directly.</li></ul></div>
-<figure><img src="{FIG}/eda_missingness.png" style="max-height:62mm"><figcaption>Share of missing values per
-column (training rows).
-</figcaption></figure>
 
 <h2>4. Model selection and tuning</h2>
 <p><b>Baselines</b> (allowed only for comparison): a median-price lookup by model and age, linear regression on
 log price, and a single decision tree. <b>Complex models:</b> CatBoost and LightGBM gradient-boosted trees, plus a
 voting ensemble and a stacking ensemble of the two. Boosted trees were chosen because price depends non-linearly
 on age and mileage, the data has high-cardinality categorical columns (model, generation) that CatBoost and LightGBM
-handle natively, and missing values need no imputation. LightGBM uses <b>monotonic constraints</b> so the
-predicted price can never rise with age or mileage <i>with the other inputs held fixed</i>, which keeps the app's
-answers sensible. (km per year is derived from mileage and is not constrained, so a car entered with more mileage
-can still be priced slightly higher; see the limitations.)</p>
+handle natively, and missing values need no imputation. LightGBM was also tried with <b>monotonic
+constraints</b> (price may not rise with age or mileage with the other inputs held fixed). The model chosen on
+validation, CatBoost, is the one the app uses (DECISIONS D66).</p>
 <div class="theory"><b class="t">Theory: why tree ensembles (lectures: Decision Trees; Random
 Forest; Generalization and evaluation).</b>
 <p style="margin:3px 0"><b>Bias–variance.</b> Expected squared error splits into bias² + variance + irreducible
@@ -361,27 +407,34 @@ fitted to the negative gradient of the loss (for squared error, the current resi
 <p class="eq">F<sub>m</sub>(x) = F<sub>m−1</sub>(x) + ν · h<sub>m</sub>(x), &nbsp;&nbsp;
 h<sub>m</sub> ≈ −∂L(y, F)/∂F at F = F<sub>m−1</sub></p>
 <p style="margin:3px 0">The learning rate ν, tree depth or leaves, row and column subsampling and L2 regularisation
-are what tuning controls. <b>CatBoost</b> uses ordered boosting and ordered target statistics, so a car's category
-encoding never uses its own price (avoiding target leakage). <b>LightGBM</b> bins features into histograms, grows
+are what tuning controls. <b>CatBoost</b> encodes high-cardinality categories (model, generation) with ordered
+target statistics, so a car's encoding never uses its own price (avoiding target leakage); here it runs plain
+boosting for speed and one-hot encodes categories with 10 or fewer values. <b>LightGBM</b> bins features into
+histograms, grows
 trees leaf-wise, and supports <b>monotone constraints</b>: a split may not make the prediction rise with age or
 mileage. <b>Stacking</b> fits a non-negative linear combination of the models' out-of-fold predictions; voting is a
 plain average.</p></div>
 <h3>Comparing model families</h3>
 <p>Before tuning, twelve model families were compared on the same grouped 5-fold split of the training rows
 (out-of-fold predictions; validation and test untouched; notebook <code>02_explore_and_preprocess.ipynb</code>).
-CatBoost and LightGBM use their tuned settings; the others use standard settings with one-hot encoding, and scaling
-for the linear, SVR and kNN models.</p>
+CatBoost and LightGBM use the settings tuned on these same folds, so their scores are slightly optimistic; the
+others use standard settings (the decision-tree baseline lightly tuned) with one-hot encoding, and scaling for the
+linear, SVR and kNN models.</p>
 <table><tr><th>Model</th><th>MAPE (± fold sd)</th><th>Median APE</th><th>MAE (LKR)</th><th>Time</th></tr>
 {comparison_rows(d['cmp'])}</table>
-<p>The boosted ensembles and the random forest beat every baseline by about one to one and a half points of MAPE,
-with fold-to-fold spread well below that gap. Random forest comes close to the ensembles at a fraction of the
-training time; the gradient-boosted models were kept because they handle missing values and categorical columns
-natively and allow monotonic constraints. Distance-based models (kNN, SVR) do worst on this mix of categorical and
-numeric columns.</p>
+<p>The boosted models and the random forest beat the best baseline (median lookup, 5.88 %) by about 0.6 points of
+MAPE, the decision tree by about 0.8 and linear regression by about 1.2, with fold-to-fold spread (± 0.1) well below
+those gaps. Random forest comes close at a fraction of the training time; the gradient-boosted models were kept
+because they handle missing values and categorical columns natively. Distance-based models (kNN, SVR) do worst on
+this mix of categorical and numeric columns. A paired t-test on the five folds (same folds for every model)
+confirms which gaps are real:</p>
+<table><tr><th>Comparison (CV folds, n = 5)</th><th>Mean MAPE difference (points)</th><th>t</th><th>p</th></tr>
+{t_rows}</table>
+<p>CatBoost is clearly better than every baseline (p &lt; 0.001) but statistically tied with random forest and
+LightGBM; voting is very slightly better on these folds (0.05 points). With five folds these tests are rough, so the
+final choice is made on the separate validation set.</p>
 <figure><img src="{FIG}/model_comparison_cv.png"><figcaption>MAPE per fold for each model family.</figcaption>
 </figure>
-<p>For the three most common small cars (out-of-fold MAPE):</p>
-<table>{focus_table(d['cmp'])}</table>
 <div class="theory"><b class="t">Theory: cross-validation and tuning.</b> In k-fold
 cross-validation every training row is used for fitting k − 1 times and for scoring once, giving a less noisy
 estimate than one hold-out split; <b>GroupKFold</b> keeps all copies of one car in the same fold. Hyperparameters
@@ -393,22 +446,16 @@ and proposes new trials where the ratio of good to bad density is highest.</div>
 and pooled RMSE of log price as the objective:</p>
 <table><tr><th>Model</th><th>Trials</th><th>Best CV RMSE (log)</th><th>Time</th><th>Search space</th></tr>
 {tune_rows()}</table>
-<p>Best LightGBM: {best_params('lightgbm')}.<br>Best CatBoost: {best_params('catboost')}.</p>
 <p>The final model was chosen by the <b>{html.escape(m['selection'])}</b>: <b>{NAMES[f['chosen']]}</b>. It was then
 refitted on train + validation and the test set was scored <b>once</b>.</p>
-<div class="two"><figure><img src="{FIG}/tuning_history_lightgbm.png"><figcaption>Optuna history, LightGBM.
-</figcaption></figure><figure><img src="{FIG}/tuning_importance_lightgbm.png"><figcaption>Hyperparameter
-importance, LightGBM.</figcaption></figure></div>
-<div class="two"><figure><img src="{FIG}/tuning_history_catboost.png"><figcaption>Optuna history, CatBoost.
-</figcaption></figure><figure><img src="{FIG}/tuning_importance_catboost.png"><figcaption>Hyperparameter
-importance, CatBoost.</figcaption></figure></div>
 
 <h2>5. Evaluation results</h2>
 <p>Metrics: MAE in rupees (what a buyer feels), MAPE and median absolute percentage error (relative error, fair
 across cheap and expensive cars), and R² and RMSE on log price (the training objective).</p>
 <div class="theory"><b class="t">Theory: regression metrics (lecture: Evaluation Metrics).</b> Signed errors cancel,
 so regression metrics measure the size of the error. With asking price y<sub>i</sub>, prediction
-ŷ<sub>i</sub> and n cars:
+ŷ<sub>i</sub> and n cars (MAE and MAPE in rupees; RMSE and R² are reported on log price, i.e. with log y<sub>i</sub>
+and log ŷ<sub>i</sub> in place of y<sub>i</sub> and ŷ<sub>i</sub>):
 <p class="eq">MAE = (1/n) Σ |y<sub>i</sub> − ŷ<sub>i</sub>| &nbsp;&nbsp; RMSE = √[(1/n) Σ (y<sub>i</sub> −
 ŷ<sub>i</sub>)²] &nbsp;&nbsp; MAPE = (100/n) Σ |y<sub>i</sub> − ŷ<sub>i</sub>| / y<sub>i</sub> &nbsp;&nbsp;
 R² = 1 − Σ (y<sub>i</sub> − ŷ<sub>i</sub>)² / Σ (y<sub>i</sub> − ȳ)²</p>
@@ -420,15 +467,26 @@ the few cars with very wrong asking prices. RMSE and R² are reported on log pri
 <p>The chosen model cuts the validation MAPE from {pct(best_base[1]['mape'])} (best baseline by log-RMSE,
 {NAMES[best_base[0]].split(' (')[0].lower()}) to {pct(chosen_val['mape'])} and the MAE from
 {lkr(best_base[1]['mae_lkr'])} to {lkr(chosen_val['mae_lkr'])}. {ensemble_txt} {median_txt}</p>
-<figure><img src="{FIG}/eval_val_comparison.png"><figcaption>Validation MAPE of every candidate. Baselines in grey,
+<figure><img src="{FIG}/eval_val_comparison.png" style="max-height:62mm"><figcaption>Validation MAPE of every
+candidate. Baselines in grey,
 the chosen model in orange.</figcaption></figure>
 <h3>Test ({test['n']} cars, scored once)</h3>
 <table>{HEAD}<tr class="hl"><td>{NAMES[f['chosen']]}</td><td>{test['mae_lkr']:,.0f}</td><td>{pct(test['mape'])}</td>
 <td>{pct(test['median_ape'])}</td><td>{test['r2_log']:.3f}</td><td>{test['rmse_log']:.3f}</td></tr>{app_row}</table>
-<p>The app itself shows the monotonic LightGBM q50 model (trained on train only), chosen for its guaranteed
-behaviour; its own test score is in the second row (report-only, not used for any choice).</p>
-<p>Half of the test cars are priced within {pct(test['median_ape'])} of their asking price. Errors are larger for
-the cheapest and the most expensive cars and for the models with the fewest rows:</p>
+<p>The app uses this same CatBoost for its central price. Its second row is what the app shows after the range
+is put in order (q10 ≤ q50 ≤ q90): when the central price falls outside the calibrated range for a car, the range
+end is used instead, which moves the score slightly (report-only, not used for any choice).</p>
+<p><b>Uncertainty of the test scores.</b> 2,000 bootstrap resamples of the test cars give these 95 % confidence
+intervals (lecture: Generalization and evaluation). The validation differences between CatBoost, voting and
+stacking (5.38 %, 5.39 %, 5.38 %) are far smaller than these intervals, so those models are equally good; CatBoost
+was kept as the simplest of them.</p>
+<table><tr><th>Test metric</th><th>Value</th><th>95 % CI</th></tr>{ci_rows}</table>
+<p>Half of the test cars are priced within {pct(test['median_ape'])} of their asking price. The RMSE in rupees
+({lkr(test['rmse_lkr'])}) is driven by a few cars with very unusual asking prices: without the
+{wf['flagged_left_out']} test cars that the train-learned outlier rule flags it falls to {lkr(wf['rmse_lkr'])} and
+the MAPE to {pct(wf['mape'])} (reported only; the headline keeps every car). By price band, MAPE is highest for the
+cheapest and the most expensive cars, but the median error is lowest for cars under Rs 5 M: a few cheap cars have
+large percentage errors, while the typical cheap car is priced well. The Rs 20 M+ band has only 3 cars.</p>
 <table><tr><th>Price band</th><th>n</th><th>MAPE</th><th>Median APE</th></tr>{seg_rows}</table>
 <p>Hardest models on test: {worst_txt}.</p>
 <figure><img src="{FIG}/eval_pred_vs_actual.png" style="max-height:78mm"><figcaption>Test cars: predicted against
@@ -436,30 +494,45 @@ asking price on log axes. Points on the dashed line are perfect; the band is ±1
 <figure><img src="{FIG}/eval_error_distribution.png"><figcaption>Left: signed test errors are centred on zero (no
 systematic over- or under-pricing). Right: absolute error by price band; the Rs 20 M+ band has only 3 cars.
 </figcaption></figure>
+<figure><img src="{FIG}/eval_residuals.png"><figcaption>Left: residuals against the prediction (points beyond
+±0.45 are off the axis). The rolling median stays near zero, with a slight under-prediction of the most expensive
+cars. Right: the residuals have heavier tails than a normal distribution: a few listings are far from any
+comparable car (lecture: Multiple Linear Regression, residual checks).</figcaption></figure>
 <figure><img src="{FIG}/eval_by_model.png"><figcaption>Left: test MAPE per car model (grey = under 20 test cars).
 Right: share of test cars inside the q10–q90 range with one global offset (grey) and the per-model offset used in
 the app (orange); models with fewer than 40 validation cars use the global offset, so both dots coincide.
 </figcaption></figure>
 <h3>Price range</h3>
-<p>The fair range comes from LightGBM quantile models (10th and 90th percentile) calibrated with conformalized
-quantile regression on the validation set. Target coverage {pct(iv['target'], 0)}; test coverage
+<p>The fair range comes from CatBoost quantile models (10th and 90th percentile, the tuned CatBoost settings,
+fitted on train) calibrated with conformalized quantile regression on the validation set; the middle value is the
+chosen CatBoost. Target coverage {pct(iv['target'], 0)}; test coverage
 {pct(iv['coverage_before_cqr'])} before calibration and <b>{pct(iv['coverage'])}</b> after, with a mean range
-width of {lkr(iv['mean_width_lkr'])}.</p>
+width of {lkr(iv['mean_width_lkr'])}. Each car model has its own calibration offset when it has at least 40
+validation cars (the others share one global offset); coverage per model on test ranges from about 74 % (Swift) to
+94 % (Prius), so the 80 % target holds on average, not for every model.</p>
+<p><b>Verdict.</b> Above q90 is <b>Overpriced</b>; inside the range is <b>Fair</b>; between 0.8 × q10 and q10 is a
+<b>Good deal</b>; below 0.8 × q10 is <b>Suspiciously cheap</b>. The 0.8 factor is a fixed, round margin (not tuned on
+any data): a price more than 20 % below the low end of what 8 in 10 similar cars ask is more often a typo, a parts
+car or a scam than a bargain, so the app warns instead of praising it.</p>
 <div class="theory"><b class="t">Theory: quantile regression and conformal
 calibration.</b> A quantile model for level τ minimises the pinball loss
 <p class="eq">L<sub>τ</sub>(y, q) = τ (y − q) if y ≥ q, &nbsp; (1 − τ)(q − y) otherwise</p>
 whose minimiser is the τ-quantile of price given the car, so τ = 0.1 and 0.9 give the ends of an 80 % range.
 Quantile models are often over-confident, so <b>conformalized quantile regression</b> (Romano et al., 2019) scores
 each validation car with E<sub>i</sub> = max(q̂<sub>10</sub> − y<sub>i</sub>, y<sub>i</sub> − q̂<sub>90</sub>) and
-widens every range by the ⌈(n + 1)(1 − α)⌉-th smallest score; for new cars from the same distribution this
-guarantees at least 1 − α coverage. The verdict then compares the asking price with the calibrated range: above
-q90 is <b>Overpriced</b>, inside is <b>Fair</b>, from 0.8 × q10 to q10 is a <b>Good deal</b>, and below 0.8 × q10 is
-<b>Suspiciously cheap</b> (often a scam or a hidden problem).</div>
+widens every range by the ⌈(n + 1)(1 − α)⌉-th smallest score. If new cars come from the same distribution as the
+calibration cars, this guarantees at least 1 − α coverage <i>on average over cars</i> (marginal coverage), not for
+every subgroup; per-model offsets aim at coverage within each car model but need enough calibration cars. The
+central value is the chosen CatBoost (squared error on log price), which estimates the conditional mean of log
+price; for a roughly symmetric log-price error this is close to the median.</div>
 <h3>Does the tax feature help? (ablation, grouped CV on train)</h3>
 <table><tr><th>Features</th><th>MAE (LKR)</th><th>MAPE</th><th>RMSE (log)</th></tr>{ab_rows}</table>
-<p>{html.escape(a['note'].rstrip('.'))}. Any difference is small: most of the excise information is already carried
-by model, engine
-capacity and fuel. A leakage check (run on the earlier full listing table, which stays on the author's laptop)
+<p>{html.escape(a['note'].replace(' (better)', '').replace(' (not better)', '').rstrip('.'))}: a difference of
+0.0004, well within the fold-to-fold noise, and the LightGBM used for all three rows was tuned with the excise
+feature included, which slightly favours that row. So the tax feature does <b>not</b> measurably improve accuracy:
+most of its information is already carried by model, engine capacity and fuel. Its value is the <b>what-if</b>:
+it lets the app show how a car's fair price moves with the excise rate. A leakage check (run on the earlier full
+listing table, which stays on the author's laptop)
 showed random CV
 looking better than grouped CV by {abs(lc['rmse_log_gap_random_minus_grouped']):.4f} log-RMSE, which is why every
 split is grouped.</p>
@@ -473,18 +546,19 @@ minus the average prediction), <b>symmetry</b>, <b>dummy</b> (a feature that nev
 <b>linearity</b>. TreeSHAP computes exact values for tree models in polynomial time; here the base value plus the
 SHAP values reproduce each prediction to within 10<sup>−5</sup> (checked in the tests). Values are in log price,
 so a SHAP value of +0.10 means about +10 % on the price.</div>
-<p>The features that move the price most are {top_txt}.</p>
+<p>The SHAP values below explain the chosen CatBoost on the test cars, the same model the app's "Why this price"
+tab and tax what-if use. The features that move the price most are {top_txt}. Age dominates (mean |SHAP| 0.15,
+about ±15 % on price), then the car model (0.10). Make, model and generation are nested (a Prius is always a Toyota),
+so their credit is shared between them: together they are about as important as age. Seller claims add little
+(each under 0.004, under 0.5 %), so the market barely prices unverified claims.</p>
 <div class="two"><figure><img src="{FIG}/shap_bar.png"><figcaption>Global importance (mean |SHAP|).</figcaption>
 </figure><figure><img src="{FIG}/shap_waterfall_typical.png"><figcaption>One car explained.</figcaption></figure>
 </div>
-<div class="two"><figure><img src="{FIG}/shap_beeswarm.png"><figcaption>Every test car: red = high feature value.
-Older cars (high age) get large negative values.</figcaption></figure>
+<div class="two"><figure><img src="{FIG}/shap_beeswarm.png"><figcaption>Every test car: red = high value (for
+numeric features; for categories the colour is only a category code). Older cars get large negative values.
+</figcaption></figure>
 <figure><img src="{FIG}/shap_dependence_excise.png"><figcaption>SHAP value of the excise estimate against its
 value: the learned tax effect behind the what-if.</figcaption></figure></div>
-<div class="two"><figure><img src="{FIG}/shap_waterfall_under.png"><figcaption>The car the model prices furthest below
-its asking price (possibly overpriced).</figcaption></figure>
-<figure><img src="{FIG}/shap_waterfall_over.png"><figcaption>The car the model prices furthest above its
-asking price (a possible good deal, or a hidden problem).</figcaption></figure></div>
 
 <h2>6. Application and deployment</h2>
 <p>The application is a Streamlit web app. In the sidebar the user picks the make and model and enters the year,
@@ -496,10 +570,28 @@ pushes the price up or down.</li>
 <li><b>Tax what-if</b> — a slider that changes the excise rate and shows how the fair value would move (an
 association learned across cars, not a causal effect).</li>
 <li><b>About</b> — data sources, terms note and limitations.</li></ul>
+<p>The app's central price is the chosen CatBoost (refitted on train + validation), and its range comes from the
+CatBoost quantile models with the conformal offsets, so what users see is the model evaluated above.</p>
+<figure><img src="{FIG}/architecture.png"><figcaption>System overview: from scraped listings to the deployed app.
+</figcaption></figure>
+<div class="two"><figure><img src="{FIG}/app_worth.png"><figcaption>"Worth buying?" tab: range, typical price
+and the verdict for a 2015 Honda Fit asking Rs 7.8 M.</figcaption></figure>
+<figure><img src="{FIG}/app_why.png"><figcaption>"Why this price" tab: SHAP contributions in rupees.</figcaption>
+</figure></div>
+<figure><img src="{FIG}/app_tax.png" style="max-height:70mm"><figcaption>"Tax what-if" tab: typical price and range
+as the excise rate changes.</figcaption></figure>
 <p>Inputs outside the training data (for example a very old car or an unseen model) show a warning. The app is
 deployed publicly on Streamlit Community Cloud (Python 3.12) from the repository's <code>main</code> branch:
 <b>{APP_URL}</b>. A Docker build for a Hugging Face Space is kept as a backup. The repository has the full
-pipeline as Python modules (<code>src/</code>), {N_TESTS} automated tests, lint checks and step-by-step commits.</p>
+pipeline as Python modules (<code>src/</code>), {N_TESTS} automated tests, lint checks and step-by-step commits.
+<b>Reproducibility:</b> every random seed is fixed (42), and <code>bash scripts/rerun_all.sh --from-dataset</code>
+rebuilds every model, metric, figure and this report from the published dataset. Codes such as D58 refer to the
+decision log <code>docs/DECISIONS.md</code> in the repository.</p>
+<p><b>Ethics and data privacy.</b> The scrapers read each site's robots.txt, sent one request at a time with a delay
+and an honest User-Agent, and cached pages so nothing was fetched twice. Only vehicle facts are kept: no seller
+names, phone numbers, emails, photos or URLs, and listing IDs are one-way hashes. The data card states the sources,
+licence and a takedown route. The app says that its verdict is based on asking prices and is not financial advice,
+because a buyer might over-trust a confident-looking number.</p>
 
 <h2>7. Limitations and future improvements</h2>
 <ul>
@@ -519,6 +611,14 @@ customs duty and Central Bank exchange-rate features; an image model for conditi
 <h2>8. References</h2>
 <ul style="font-size:9.5pt">
 <li>riyasewana.com and ikman.lk — source listings (accessed December 2026).</li>
+<li>T. P. Jayadeera and D. J. Jayamanne (2019), Fair price prediction system for used cars in Sri Lanka using machine
+learning and robotic process automation. ICOBI 2019, NSBM Green University, pp. 248–253.</li>
+<li>K. P. N. T. De Silva et al. (2025), AI-driven vehicle valuation and market trend analysis for Sri Lanka's
+automotive sector. IEEE I2CACIS 2025, doi:10.1109/I2CACIS65476.2025.11101629.</li>
+<li>N. Pal et al. (2017), How much is my car worth? A methodology for predicting used cars' prices using random
+forest. arXiv:1711.06970.</li>
+<li>C. Longani, S. P. Potharaju and S. Deore (2021), Price prediction for pre-owned cars using ensemble machine
+learning techniques. IOS Press, doi:10.3233/APC210194.</li>
 <li>Gazette Extraordinary 2418/43, 2421/42 and 2434/04 (2025), documents.gov.lk.</li>
 <li>Prokhorenkova et al. (2018), CatBoost: unbiased boosting with categorical features. NeurIPS.</li>
 <li>Ke et al. (2017), LightGBM: a highly efficient gradient boosting decision tree. NeurIPS.</li>
@@ -530,6 +630,30 @@ boosting machine. Annals of Statistics.</li>
 <li>CM3720 lecture notes: Machine Learning Intro; Multiple Linear Regression; Decision Trees; Random Forest;
 Feature Engineering; Generalization and evaluation; Evaluation Metrics; SHAP Analysis; Support Vector Machine.</li>
 <li>scikit-learn, pandas, Streamlit and BeautifulSoup documentation.</li></ul>
+<h2>Appendix A. Theory from the lectures</h2>
+<p>Short notes on the methods used, with the lecture each comes from.</p>
+@@THEORY@@
+<h2>Appendix B. Additional tables and figures</h2>
+<p>For the three most common small cars (out-of-fold MAPE):</p>
+<table>{focus_table(d['cmp'])}</table>
+<p>Best LightGBM: {best_params('lightgbm')}.<br>Best CatBoost: {best_params('catboost')}.</p>
+<div class="two"><figure><img src="{FIG}/tuning_history_lightgbm.png"><figcaption>Optuna history, LightGBM.
+</figcaption></figure><figure><img src="{FIG}/tuning_importance_lightgbm.png"><figcaption>Hyperparameter
+importance, LightGBM.</figcaption></figure></div>
+<div class="two"><figure><img src="{FIG}/tuning_history_catboost.png"><figcaption>Optuna history, CatBoost.
+</figcaption></figure><figure><img src="{FIG}/tuning_importance_catboost.png"><figcaption>Hyperparameter
+importance, CatBoost.</figcaption></figure></div>
+<div class="two"><figure><img src="{FIG}/shap_waterfall_under.png"><figcaption>The car the model prices furthest below
+its asking price (possibly overpriced).</figcaption></figure>
+<figure><img src="{FIG}/shap_waterfall_over.png"><figcaption>The car the model prices furthest above its
+asking price (a possible good deal, or a hidden problem).</figcaption></figure></div>
+<div class="two">
+<figure><img src="{FIG}/eda_excise_vs_log_price.png"><figcaption>Excise estimate against log price: strongly
+related, but mostly through engine size and model.</figcaption></figure>
+<figure><img src="{FIG}/eda_missingness.png"><figcaption>Share of missing values per column (training rows).
+</figcaption></figure></div>
+<figure><img src="{FIG}/eda_text_flags.png"><figcaption>How often sellers make each claim, and the price gap it
+goes with.</figcaption></figure>
 </body></html>"""
 
 
@@ -626,6 +750,21 @@ def to_pdf(src: Path) -> Path:
     linux = [shutil.which(n) for n in ("chromium", "chromium-browser", "google-chrome", "microsoft-edge")]
     edge = next((e for e in [*EDGE, *filter(None, linux)] if Path(e).exists()), None)
     out = src.with_suffix(".pdf")
+    try:  # page numbers need a footer, which only the DevTools print path offers
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page()
+            page.goto(src.as_uri())
+            page.pdf(path=str(out), prefer_css_page_size=True, display_header_footer=True,
+                     header_template="<span></span>",
+                     footer_template='<div style="font-size:8px;width:100%;text-align:center;color:#888">'
+                                     '<span class="pageNumber"></span> / <span class="totalPages"></span></div>')
+            browser.close()
+        return out
+    except Exception:  # noqa: BLE001 - fall back to the browser's own print
+        pass
     if edge is None:
         print(f"Edge not found: open {src} in a browser and print to PDF")
         return out
@@ -639,9 +778,20 @@ def to_pdf(src: Path) -> Path:
     return out
 
 
+def theory_to_appendix(page: str) -> str:
+    """Move every shaded theory box into Appendix A and leave a one-line pointer where it was."""
+    boxes = re.findall(r'<div class="theory">.*?</div>', page, flags=re.S)
+    for n, box in enumerate(boxes, 1):
+        title = re.search(r'<b class="t">Theory: ?(.*?)[.(<]', box, flags=re.S)
+        name = (title.group(1).strip() if title else "background").rstrip(":")
+        page = page.replace(box, f'<p class="sub"><i>Theory: {name} (Appendix A.{n}).</i></p>', 1)
+        boxes[n - 1] = box.replace('<b class="t">', f'<b class="t">A.{n} ', 1)
+    return page.replace("@@THEORY@@", "\n".join(boxes))
+
+
 def main() -> None:
     d = load()
-    for name, fn in (("report", report_html), ("slides", slides_html)):
+    for name, fn in (("report", lambda x: theory_to_appendix(report_html(x))), ("slides", slides_html)):
         p = REPORTS / f"{name}.html"
         p.write_text(fn(d), encoding="utf-8")
         print(f"Wrote {p} and {to_pdf(p)}")

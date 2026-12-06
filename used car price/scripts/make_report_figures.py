@@ -1,8 +1,10 @@
 """Extra report figures drawn from results already saved (no model is fitted or re-scored here).
 
-Reads reports/cleaning_summary.json, models/metrics.json, models/metrics_baselines.json and
-models/predictions_test.csv (the chosen model's test predictions, written when the test set was scored once) and
-writes reports/figures/eval_*.png and data_funnel.png for the report.
+Reads reports/cleaning_summary.json, models/metrics.json, models/metrics_baselines.json, models/model_comparison.json
+and models/predictions_test.csv (the chosen model's test predictions, written when the test set was scored once) and
+writes reports/figures/eval_*.png, data_funnel.png and architecture.png, plus models/report_stats.json (bootstrap
+confidence intervals of the test metrics and paired t-tests on the cross-validation folds). Report-only: nothing here
+is used to choose or change a model.
 
 Run from the project folder:  python scripts/make_report_figures.py
 """
@@ -174,6 +176,95 @@ def by_model(m: dict) -> None:
     _save(fig, "eval_by_model")
 
 
+def residuals(p: pd.DataFrame) -> None:
+    res = p["log_price"] - p["log_pred"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 3.7))
+    a.scatter(p["pred_lkr"] / 1e6, res, s=9, color=BLUE, alpha=0.5, lw=0)
+    a.axhline(0, color=TEXT_2, lw=1, ls="--")
+    order = np.argsort(p["log_pred"].to_numpy())
+    roll = pd.Series(res.to_numpy()[order]).rolling(80, center=True, min_periods=30).median()
+    a.plot((p["pred_lkr"].to_numpy()[order]) / 1e6, roll, color=ORANGE, lw=2, label="rolling median")
+    _millions_axis(a, "x")
+    a.set_xlabel("Predicted price (Rs. M, log scale)")
+    a.set_ylabel("Residual: log(asking) - log(predicted)")
+    a.set_ylim(-0.45, 0.45)
+    a.set_title("Residuals vs predicted (test)")
+    a.legend(loc="lower left", fontsize=8.5)
+    from scipy import stats
+
+    (osm, osr), (slope, icpt, _) = stats.probplot(res, dist="norm")
+    b.scatter(osm, osr, s=9, color=BLUE, alpha=0.5, lw=0)
+    b.plot(osm, slope * osm + icpt, color=TEXT_2, lw=1, ls="--")
+    b.set_xlabel("Normal quantiles")
+    b.set_ylabel("Residual quantiles")
+    b.set_title("Normal Q-Q plot of residuals: heavier tails than normal")
+    fig.tight_layout()
+    _save(fig, "eval_residuals")
+
+
+def architecture() -> None:
+    steps = [
+        ("1  Collect", "riyasewana.com +\nikman.lk, polite\nscrapers, cache"),
+        ("2  Clean", "parse, scrub personal\ndata, model rules,\ncars 2000+"),
+        ("3  Split", "duplicate groups,\ngrouped 70/15/15\nsplit"),
+        ("4  Features", "age, km/year,\ngeneration, seller\nflags, excise"),
+        ("5  Models", "baselines, CatBoost,\nLightGBM, ensembles;\nOptuna on train"),
+        ("6  Choose", "best on validation\n(CatBoost); test\nscored once"),
+        ("7  Range", "CatBoost q10 / q90,\nCQR calibrated\non validation"),
+        ("8  App", "Streamlit: range,\nverdict, SHAP,\ntax what-if"),
+    ]
+    fig, ax = plt.subplots(figsize=(12.5, 1.9))
+    ax.set_axis_off()
+    ax.set_xlim(0, len(steps))
+    ax.set_ylim(0, 1.25)
+    for i, (title, text) in enumerate(steps):
+        app = i >= 6
+        ax.add_patch(plt.Rectangle((i + 0.05, 0.05), 0.82, 1.1, facecolor="#fde7da" if app else "#dbe9fa",
+                                   edgecolor=ORANGE if app else BLUE, lw=1.2))
+        ax.text(i + 0.46, 0.98, title, ha="center", va="center", fontsize=8.6, fontweight="bold")
+        ax.text(i + 0.46, 0.47, text, ha="center", va="center", fontsize=7.0, linespacing=1.35)
+        if i < len(steps) - 1:
+            ax.annotate("", (i + 1.05, 0.6), (i + 0.87, 0.6), arrowprops={"arrowstyle": "->", "color": TEXT_2})
+    _save(fig, "architecture")
+
+
+def stats(p: pd.DataFrame, cmp: dict) -> dict:
+    """Bootstrap 95 % CIs of the test metrics (2,000 resamples of test cars) and paired t-tests on the CV folds."""
+    from scipy import stats as st
+
+    rng = np.random.default_rng(42)
+    y, q = p["price_lkr"].to_numpy(), p["pred_lkr"].to_numpy()
+    ly, lq = p["log_price"].to_numpy(), p["log_pred"].to_numpy()
+    draws = {"mape": [], "median_ape": [], "mae_lkr": [], "rmse_log": [], "within_10pct": []}
+    for _ in range(2000):
+        i = rng.integers(0, len(y), len(y))
+        ape = np.abs(q[i] - y[i]) / y[i]
+        draws["mape"].append(ape.mean())
+        draws["median_ape"].append(np.median(ape))
+        draws["mae_lkr"].append(np.abs(q[i] - y[i]).mean())
+        draws["rmse_log"].append(np.sqrt(np.mean((lq[i] - ly[i]) ** 2)))
+        draws["within_10pct"].append((ape <= 0.10).mean())
+    ape = np.abs(q - y) / y
+    point = {"mape": ape.mean(), "median_ape": np.median(ape), "mae_lkr": np.abs(q - y).mean(),
+             "rmse_log": np.sqrt(np.mean((lq - ly) ** 2)), "within_10pct": (ape <= 0.10).mean()}
+    ci = {k: {"value": float(point[k]), "low": float(np.percentile(v, 2.5)), "high": float(np.percentile(v, 97.5))}
+          for k, v in draws.items()}
+    folds = cmp["fold_mape"]
+    pairs = [("CatBoost (tuned)", "Random forest"), ("CatBoost (tuned)", "Voting: CatBoost + LightGBM"),
+             ("CatBoost (tuned)", "LightGBM (tuned)"), ("CatBoost (tuned)", "Median lookup (baseline)"),
+             ("CatBoost (tuned)", "Decision tree (baseline)"), ("CatBoost (tuned)", "Linear regression (baseline)")]
+    tests = []
+    for a_, b_ in pairs:
+        if a_ in folds and b_ in folds:
+            x, z = np.asarray(folds[a_], float), np.asarray(folds[b_], float)
+            t = st.ttest_rel(x, z)
+            tests.append({"a": a_, "b": b_, "mean_diff_pct_points": float(np.mean(x - z) * 100),
+                          "t": float(t.statistic), "p": float(t.pvalue), "n_folds": int(len(x))})
+    out = {"bootstrap_test_ci": ci, "n_bootstrap": 2000, "paired_t_tests_cv_folds": tests}
+    (ROOT / "models" / "report_stats.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
+
+
 def main() -> None:
     style()
     m, base = _load("models/metrics.json"), _load("models/metrics_baselines.json")
@@ -183,6 +274,9 @@ def main() -> None:
     pred_vs_actual(preds)
     error_distribution(preds)
     by_model(m)
+    residuals(preds)
+    architecture()
+    stats(preds, _load("models/model_comparison.json"))
     print("Wrote data_funnel and eval_* figures to", FIG)
 
 
