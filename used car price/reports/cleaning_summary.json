@@ -7,15 +7,16 @@
     "price_missing": 1467,
     "price_below_min": 31,
     "yom_invalid": 83,
-    "mileage_impossible": 6
+    "mileage_impossible": 6,
+    "excluded_model_too_few_listings": 837
   },
-  "clean_rows": 6910,
-  "duplicate_listings_removed": 678,
-  "final_rows": 6232,
+  "clean_rows": 6073,
+  "duplicate_listings_removed": 534,
+  "final_rows": 5539,
   "rows_per_split": {
-    "train": 4361,
-    "test": 937,
-    "validation": 934
+    "train": 3876,
+    "test": 833,
+    "validation": 830
   },
   "rows_per_model": {
     "toyota/corolla": 827,
@@ -29,13 +30,21 @@
     "suzuki/swift": 369,
     "suzuki/alto": 349,
     "toyota/prius": 306,
-    "nissan/sunny": 161,
-    "toyota/roomy": 159,
-    "toyota/yaris": 146,
-    "daihatsu/mira": 139,
     "toyota/allion": 138,
-    "nissan/dayz": 88,
     "honda/grace": 13
   },
-  "excise_available_share": 0.88
+  "train_price_outliers_dropped": 58,
+  "price_outliers_by_model": {
+    "Lancer": 15,
+    "Corolla": 14,
+    "Swift": 13,
+    "Wagon R": 10,
+    "Prius": 7,
+    "Aqua": 6,
+    "Fit": 4,
+    "Premio": 1,
+    "Alto": 1,
+    "Axio": 1
+  },
+  "excise_available_share": 0.874
 }

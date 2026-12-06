@@ -1,0 +1,150 @@
+{
+  "per_car_model": {
+    "Allion": {
+      "n_train": 97,
+      "n_val": 21,
+      "mape_shared": 0.05351801420644924,
+      "mape_own": 0.07122034796966614,
+      "rmse_log_shared": 0.06299083406643773,
+      "rmse_log_own": 0.08500443069682431,
+      "better": "shared"
+    },
+    "Alto": {
+      "n_train": 243,
+      "n_val": 52,
+      "mape_shared": 0.03542571497820747,
+      "mape_own": 0.04072410604962507,
+      "rmse_log_shared": 0.057328214437069716,
+      "rmse_log_own": 0.06550854559849428,
+      "better": "shared"
+    },
+    "Aqua": {
+      "n_train": 255,
+      "n_val": 56,
+      "mape_shared": 0.054643824583333576,
+      "mape_own": 0.05164867907832084,
+      "rmse_log_shared": 0.06665546522314099,
+      "rmse_log_own": 0.06255532790149947,
+      "better": "own"
+    },
+    "Axio": {
+      "n_train": 440,
+      "n_val": 94,
+      "mape_shared": 0.05208530806050042,
+      "mape_own": 0.05364046550378912,
+      "rmse_log_shared": 0.06818189375037449,
+      "rmse_log_own": 0.06911020812317477,
+      "better": "shared"
+    },
+    "Corolla": {
+      "n_train": 570,
+      "n_val": 124,
+      "mape_shared": 0.11201342158576344,
+      "mape_own": 0.11991972465896004,
+      "rmse_log_shared": 0.14910511475929483,
+      "rmse_log_own": 0.15873165348788792,
+      "better": "shared"
+    },
+    "Fit": {
+      "n_train": 402,
+      "n_val": 87,
+      "mape_shared": 0.06944400789918388,
+      "mape_own": 0.07017762835931256,
+      "rmse_log_shared": 0.09239232428530521,
+      "rmse_log_own": 0.09078396196089467,
+      "better": "own"
+    },
+    "Grace": {
+      "n_train": 9,
+      "n_val": 2,
+      "mape_shared": 0.07387231596345742,
+      "mape_own": 0.02371391164809459,
+      "rmse_log_shared": 0.07247357489937002,
+      "rmse_log_own": 0.02523361354068185,
+      "better": "own"
+    },
+    "Lancer": {
+      "n_train": 300,
+      "n_val": 67,
+      "mape_shared": 0.1975352446244197,
+      "mape_own": 0.2090878703379946,
+      "rmse_log_shared": 0.23922223136186707,
+      "rmse_log_own": 0.25679525273587084,
+      "better": "shared"
+    },
+    "Premio": {
+      "n_train": 331,
+      "n_val": 71,
+      "mape_shared": 0.03918105275926874,
+      "mape_own": 0.04535874394993542,
+      "rmse_log_shared": 0.048918381950199874,
+      "rmse_log_own": 0.05773361593236767,
+      "better": "shared"
+    },
+    "Prius": {
+      "n_train": 207,
+      "n_val": 46,
+      "mape_shared": 0.05211397121677024,
+      "mape_own": 0.05338661134204233,
+      "rmse_log_shared": 0.06908812342850917,
+      "rmse_log_own": 0.07978231733914391,
+      "better": "shared"
+    },
+    "Swift": {
+      "n_train": 247,
+      "n_val": 55,
+      "mape_shared": 0.05422470019377186,
+      "mape_own": 0.060998906147501177,
+      "rmse_log_shared": 0.07114195210816694,
+      "rmse_log_own": 0.09781225791046164,
+      "better": "shared"
+    },
+    "Vitz": {
+      "n_train": 281,
+      "n_val": 60,
+      "mape_shared": 0.032475850301448235,
+      "mape_own": 0.03456843784750121,
+      "rmse_log_shared": 0.039742707598171285,
+      "rmse_log_own": 0.049752638609708445,
+      "better": "shared"
+    },
+    "Wagon R": {
+      "n_train": 436,
+      "n_val": 95,
+      "mape_shared": 0.04702578057514699,
+      "mape_own": 0.056278818298089436,
+      "rmse_log_shared": 0.0671124068658501,
+      "rmse_log_own": 0.0814442061375348,
+      "better": "shared"
+    }
+  },
+  "validation": {
+    "shared": {
+      "mae_lkr": 375791.2306987567,
+      "rmse_lkr": 532153.5527491334,
+      "mape": 0.07085957072583791,
+      "median_ape": 0.04377553319462797,
+      "r2_log": 0.9728306670483525,
+      "rmse_log": 0.10684245536549401,
+      "n": 830
+    },
+    "own_per_car_model": {
+      "mae_lkr": 403088.4358207736,
+      "rmse_lkr": 597709.4174142559,
+      "mape": 0.07594146272055326,
+      "median_ape": 0.04600308679537306,
+      "r2_log": 0.9680607046035803,
+      "rmse_log": 0.11584226424174908,
+      "n": 830
+    },
+    "hybrid": {
+      "mae_lkr": 374816.36899902433,
+      "rmse_lkr": 530647.8145108084,
+      "mape": 0.07061352256092196,
+      "median_ape": 0.04324719600186194,
+      "r2_log": 0.9730157125870366,
+      "rmse_log": 0.10647799116253072,
+      "n": 830
+    }
+  }
+}

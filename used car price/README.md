@@ -56,51 +56,48 @@ and its gazette sources are in [data/reference/](data/reference/SOURCES.md).
 <!-- results:start -->
 | Split | Model | MAE (LKR) | RMSE (LKR) | MAPE | Median APE | R² (log price) |
 |---|---|---|---|---|---|---|
-| validation | median_lookup (baseline) | 491,761 | 980,562 | 9.8% | 4.6% | 0.917 |
-| validation | linear_regression (baseline) | 602,228 | 904,922 | 11.3% | 7.3% | 0.926 |
-| validation | decision_tree (baseline) | 482,433 | 832,197 | 9.3% | 5.0% | 0.941 |
-| validation | catboost | 443,019 | 793,152 | 8.6% | 4.7% | 0.948 |
-| validation | lightgbm | 453,240 | 819,703 | 8.8% | 4.9% | 0.947 |
-| validation | voting | 441,493 | 796,853 | 8.6% | 4.7% | 0.949 |
-| validation | stacking | 439,135 | 791,558 | 8.6% | 4.8% | 0.949 |
-| test | voting (chosen) | 436,284 | 753,479 | 8.3% | 4.9% | 0.939 |
-| other | test_segments / model / Allion | - | - | 5.9% | 4.6% | - |
-| other | test_segments / model / Alto | - | - | 4.8% | 3.3% | - |
-| other | test_segments / model / Aqua | - | - | 5.6% | 4.1% | - |
-| other | test_segments / model / Axio | - | - | 4.8% | 4.1% | - |
-| other | test_segments / model / Corolla | - | - | 13.3% | 8.2% | - |
-| other | test_segments / model / Dayz | - | - | 4.9% | 3.9% | - |
-| other | test_segments / model / Fit | - | - | 6.9% | 5.2% | - |
-| other | test_segments / model / Grace | - | - | 4.7% | 4.7% | - |
-| other | test_segments / model / Lancer | - | - | 23.5% | 15.9% | - |
-| other | test_segments / model / Mira | - | - | 3.5% | 2.5% | - |
-| other | test_segments / model / Premio | - | - | 5.5% | 4.0% | - |
-| other | test_segments / model / Prius | - | - | 6.5% | 5.5% | - |
-| other | test_segments / model / Roomy | - | - | 5.6% | 4.0% | - |
-| other | test_segments / model / Sunny | - | - | 17.8% | 14.1% | - |
-| other | test_segments / model / Swift | - | - | 6.1% | 5.0% | - |
-| other | test_segments / model / Vitz | - | - | 4.2% | 3.2% | - |
-| other | test_segments / model / Wagon R | - | - | 7.6% | 3.7% | - |
-| other | test_segments / model / Yaris | - | - | 5.2% | 4.1% | - |
-| other | test_segments / fuel_type / diesel | - | - | 11.9% | 7.8% | - |
-| other | test_segments / fuel_type / hybrid | - | - | 5.6% | 4.2% | - |
-| other | test_segments / fuel_type / petrol | - | - | 9.2% | 5.2% | - |
-| other | test_segments / price_band / < 5M | - | - | 16.3% | 9.7% | - |
-| other | test_segments / price_band / 5-10M | - | - | 5.2% | 4.1% | - |
-| other | test_segments / price_band / 10-20M | - | - | 6.7% | 4.6% | - |
-| other | test_segments / price_band / >= 20M | - | - | 8.6% | 8.6% | - |
+| validation | median_lookup (baseline) | 421,697 | 734,207 | 7.9% | 4.5% | 0.961 |
+| validation | linear_regression (baseline) | 473,406 | 660,233 | 8.7% | 5.8% | 0.964 |
+| validation | decision_tree (baseline) | 458,784 | 707,037 | 8.5% | 5.2% | 0.960 |
+| validation | catboost | 385,023 | 557,293 | 7.2% | 4.5% | 0.972 |
+| validation | lightgbm | 376,162 | 537,567 | 7.2% | 4.3% | 0.971 |
+| validation | voting | 371,212 | 534,370 | 7.1% | 4.2% | 0.972 |
+| validation | stacking | 370,861 | 533,420 | 7.1% | 4.2% | 0.972 |
+| test | stacking (chosen) | 422,648 | 844,337 | 9.7% | 4.5% | 0.929 |
+| other | test_segments / model / Allion | - | - | 5.1% | 5.5% | - |
+| other | test_segments / model / Alto | - | - | 6.2% | 3.6% | - |
+| other | test_segments / model / Aqua | - | - | 4.5% | 3.6% | - |
+| other | test_segments / model / Axio | - | - | 4.9% | 2.9% | - |
+| other | test_segments / model / Corolla | - | - | 20.6% | 8.0% | - |
+| other | test_segments / model / Fit | - | - | 5.7% | 4.4% | - |
+| other | test_segments / model / Grace | - | - | 6.1% | 6.1% | - |
+| other | test_segments / model / Lancer | - | - | 33.7% | 15.9% | - |
+| other | test_segments / model / Premio | - | - | 4.2% | 3.5% | - |
+| other | test_segments / model / Prius | - | - | 5.7% | 3.4% | - |
+| other | test_segments / model / Swift | - | - | 4.8% | 3.7% | - |
+| other | test_segments / model / Vitz | - | - | 5.1% | 4.4% | - |
+| other | test_segments / model / Wagon R | - | - | 4.9% | 4.2% | - |
+| other | test_segments / fuel_type / diesel | - | - | 9.6% | 7.7% | - |
+| other | test_segments / fuel_type / hybrid | - | - | 5.1% | 3.8% | - |
+| other | test_segments / fuel_type / petrol | - | - | 11.8% | 4.7% | - |
+| other | test_segments / price_band / < 5M | - | - | 23.1% | 7.2% | - |
+| other | test_segments / price_band / 5-10M | - | - | 5.0% | 3.9% | - |
+| other | test_segments / price_band / 10-20M | - | - | 5.4% | 4.2% | - |
+| other | test_segments / price_band / >= 20M | - | - | 10.9% | 10.9% | - |
 
 Price range (q10-q90) on the test set:
 
-- coverage: 0.783
-- mean_width_lkr: 2,504,593.750
+- coverage: 0.797
+- mean_width_lkr: 2,024,732.911
 - target: 0.800
-- n_test: 937
-- cqr_offset: -0.000
-- coverage_before_cqr: 0.783
-- mean_width_lkr_before_cqr: 2,505,858.741
-- n_calibration: 934
-- method: q10 / q90: LightGBM quantile objective (alpha 0.1 / 0.9, unconstrained: LightGBM forbids monotone constraints with it); q50: monotonic LightGBM (L2 on log price); tuned LightGBM settings; fitted on train; CQR offset from validation; coverage on test
+- n_test: 833
+- cqr_offset: 0.003
+- coverage_before_cqr: 0.772
+- mean_width_lkr_before_cqr: 1,965,829.674
+- n_calibration: 830
+- coverage_global_offset: 0.783
+- mean_width_lkr_global_offset: 2,012,550.376
+- method: q10 / q90: LightGBM quantile objective (alpha 0.1 / 0.9, unconstrained: LightGBM forbids monotone constraints with it); q50: monotonic LightGBM (L2 on log price); tuned LightGBM settings; fitted on train; CQR offset per car model (Mondrian, D53; global offset for models with < 40 validation cars) from validation; coverage on test
 
 Models are chosen on validation; the test set is scored once, after the choice. Generated by `python scripts/update_readme.py` from `models/metrics.json` and `models/metrics_baselines.json`.
 <!-- results:end -->
