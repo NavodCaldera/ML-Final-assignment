@@ -139,7 +139,8 @@ table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9
 th, td { border: 1px solid #c8cfdb; padding: 3px 6px; text-align: left; } th { background: #eef2f8; }
 tr.hl td { background: #fff6d6; font-weight: 600; }
 .links td:first-child { width: 22%; font-weight: 600; }
-.links td.url { white-space: nowrap; font-size: 8.6pt; } .links a { color: #2b5797; } .sub { color: #555; margin: 0 0 10px; }
+.links td.url { white-space: nowrap; font-size: 8.6pt; } .links a { color: #2b5797; }
+.sub { color: #555; margin: 0 0 10px; }
 figure { margin: 8px 0; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 100%; max-height: 72mm; }
 h2, h3 { page-break-after: avoid; }
