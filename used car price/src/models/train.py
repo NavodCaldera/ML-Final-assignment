@@ -114,6 +114,13 @@ def main() -> dict:
     X_te, y_te, _ = load_split("test", data=data)
     log_pred = final.predict(X_te)
     test = price_metrics(y_te, log_pred)
+    # Reported next to the main score, never used for any choice: the same single test run, leaving out the test cars
+    # whose price the train-learned outlier rule flags (D52). The main score keeps every test car.
+    flagged = test_rows["price_outlier"].astype(bool).to_numpy() if "price_outlier" in test_rows else None
+    test_unflagged = None
+    if flagged is not None and flagged.any():
+        test_unflagged = {**price_metrics(np.asarray(y_te)[~flagged], np.asarray(log_pred)[~flagged]),
+                          "flagged_left_out": int(flagged.sum())}
     print(f"TEST ({chosen}, scored once): RMSE(log) {test['rmse_log']:.4f}  MAPE {test['mape']:.3f}")
 
     pred = test_rows[["listing_id", "make", "model", "fuel_type", "yom", "price_lkr", "log_price"]].copy()
@@ -131,6 +138,7 @@ def main() -> dict:
         "chosen": chosen,
         "selection": "lowest validation RMSE of log price among " + ", ".join(CANDIDATES),
         "test_segments": segments,
+        "test_without_flagged_prices": test_unflagged,
         "params_source": {m: ("tuning_results.json" if m in tuning else "FALLBACK_PARAMS")
                           for m in ("catboost", "lightgbm")},  # fmt: skip
     }
