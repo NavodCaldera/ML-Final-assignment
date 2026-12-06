@@ -14,3 +14,6 @@ __pycache__/
 .env
 kaggle.json
 used car price/data/reference/gazettes/
+
+# Separate, unrelated project kept locally only (this repository publishes the used car project)
+paddy rice yield/
