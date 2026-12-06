@@ -1,0 +1,113 @@
+{
+  "protocol": "GroupKFold(5) on dup_group, train split, outliers dropped; tuned settings",
+  "variants": {
+    "base (no town)": {
+      "catboost": {
+        "mape_pct": 5.262,
+        "rmse_log": 0.07201,
+        "delta_mape_ci95_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "lightgbm": {
+        "mape_pct": 5.332,
+        "rmse_log": 0.07272,
+        "delta_mape_ci95_pct": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "+ town": {
+      "catboost": {
+        "mape_pct": 5.321,
+        "rmse_log": 0.07262,
+        "delta_mape_ci95_pct": [
+          0.006,
+          0.109
+        ]
+      },
+      "lightgbm": {
+        "mape_pct": 5.457,
+        "rmse_log": 0.07377,
+        "delta_mape_ci95_pct": [
+          0.066,
+          0.186
+        ]
+      }
+    },
+    "+ generations for 8 more models": {
+      "catboost": {
+        "mape_pct": 5.247,
+        "rmse_log": 0.07227,
+        "delta_mape_ci95_pct": [
+          -0.063,
+          0.028
+        ]
+      },
+      "lightgbm": {
+        "mape_pct": 5.242,
+        "rmse_log": 0.07291,
+        "delta_mape_ci95_pct": [
+          -0.149,
+          -0.025
+        ]
+      }
+    },
+    "+ source website": {
+      "catboost": {
+        "mape_pct": 5.284,
+        "rmse_log": 0.07236,
+        "delta_mape_ci95_pct": [
+          -0.018,
+          0.062
+        ]
+      },
+      "lightgbm": {
+        "mape_pct": 5.344,
+        "rmse_log": 0.0729,
+        "delta_mape_ci95_pct": [
+          -0.011,
+          0.034
+        ]
+      }
+    },
+    "+ engine size filled with the model's mode": {
+      "catboost": {
+        "mape_pct": 5.271,
+        "rmse_log": 0.07241,
+        "delta_mape_ci95_pct": [
+          -0.035,
+          0.053
+        ]
+      },
+      "lightgbm": {
+        "mape_pct": 5.328,
+        "rmse_log": 0.07248,
+        "delta_mape_ci95_pct": [
+          -0.036,
+          0.025
+        ]
+      }
+    },
+    "+ missing-mileage flag": {
+      "catboost": {
+        "mape_pct": 5.284,
+        "rmse_log": 0.07244,
+        "delta_mape_ci95_pct": [
+          -0.018,
+          0.065
+        ]
+      },
+      "lightgbm": {
+        "mape_pct": 5.355,
+        "rmse_log": 0.07297,
+        "delta_mape_ci95_pct": [
+          0.004,
+          0.043
+        ]
+      }
+    }
+  }
+}

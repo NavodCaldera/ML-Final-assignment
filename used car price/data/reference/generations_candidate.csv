@@ -1,0 +1,24 @@
+make,model,generation,yom_from,yom_to,source
+Toyota,Prius,NHW20,2003,2009,https://en.wikipedia.org/wiki/Toyota_Prius_(XW20)
+Toyota,Prius,ZVW30,2010,2015,https://en.wikipedia.org/wiki/Toyota_Prius_(XW30)
+Toyota,Prius,ZVW50,2016,2022,https://en.wikipedia.org/wiki/Toyota_Prius_(XW50)
+Toyota,Prius,XW60,2023,2026,https://en.wikipedia.org/wiki/Toyota_Prius_(XW60)
+Toyota,Aqua,NHP10,2011,2021,https://en.wikipedia.org/wiki/Toyota_Aqua
+Toyota,Aqua,MXPK10,2022,2026,https://en.wikipedia.org/wiki/Toyota_Aqua
+Honda,Fit,GD (1st gen),2001,2007,https://en.wikipedia.org/wiki/Honda_Fit_(first_generation)
+Honda,Fit,GE (2nd gen),2008,2013,https://en.wikipedia.org/wiki/Honda_Fit_(second_generation)
+Honda,Fit,GK / GP5 (3rd gen),2014,2019,https://en.wikipedia.org/wiki/Honda_Fit_(third_generation)
+Honda,Fit,GR (4th gen),2020,2026,https://en.wikipedia.org/wiki/Honda_Fit_(fourth_generation)
+Toyota,Vitz,XP10,1999,2004,https://en.wikipedia.org/wiki/Toyota_Vitz
+Toyota,Vitz,XP90,2005,2010,https://en.wikipedia.org/wiki/Toyota_Vitz
+Toyota,Vitz,XP130,2011,2020,https://en.wikipedia.org/wiki/Toyota_Vitz
+Toyota,Axio,E140,2006,2012,https://en.wikipedia.org/wiki/Toyota_Corolla_(E140)
+Toyota,Axio,E160,2013,2026,https://en.wikipedia.org/wiki/Toyota_Corolla_(E160)
+Toyota,Premio,T240,2001,2007,https://en.wikipedia.org/wiki/Toyota_Premio
+Toyota,Premio,T260,2008,2021,https://en.wikipedia.org/wiki/Toyota_Premio
+Toyota,Allion,T240,2001,2007,https://en.wikipedia.org/wiki/Toyota_Allion
+Toyota,Allion,T260,2008,2021,https://en.wikipedia.org/wiki/Toyota_Allion
+Suzuki,Wagon R,MH21 / MH22,2003,2008,https://en.wikipedia.org/wiki/Suzuki_Wagon_R
+Suzuki,Wagon R,MH23,2009,2012,https://en.wikipedia.org/wiki/Suzuki_Wagon_R
+Suzuki,Wagon R,MH34 / MH44,2013,2017,https://en.wikipedia.org/wiki/Suzuki_Wagon_R
+Suzuki,Wagon R,MH35 / MH55,2018,2026,https://en.wikipedia.org/wiki/Suzuki_Wagon_R
