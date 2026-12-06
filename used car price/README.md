@@ -6,7 +6,7 @@ CM3720 Machine Learning: individual final assignment.
 | | |
 |---|---|
 | Live app | [https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app](https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app) |
-| Dataset (Kaggle / Hugging Face) | *link added after upload* |
+| Dataset | Kaggle: *link added after upload* · files + data card on GitHub: [data/processed](data/processed) |
 | Data card | [DATA_CARD.md](DATA_CARD.md) |
 | Repository | https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price |
 
@@ -23,20 +23,20 @@ used car prices are high and hard to judge. Enter a used car's details and its a
 ## How it works
 
 ```
-riyasewana.com ──► scrape (polite, cached) ──► parse + scrub personal data ──► clean ──► duplicate groups
-   (3 s delay, honest UA, robots.txt)            data/interim/ (local only)                    │
+riyasewana.com + ikman.lk ──► scrape (polite, cached) ──► parse + scrub personal data ──► clean + model rules
+   (robots.txt, honest UA, delay)       data/interim/ (local only)         (scope 2000+, D58-D61) ──► duplicate groups
                                                                                                ▼
- gazette excise table ──► features: age, km/year, text flags (seller claims), excise estimate
+ gazette excise table ──► features: age, km/year, generation, text flags (seller claims), excise estimate
                                                                                                │
                                      grouped 70 / 15 / 15 split by duplicate group ◄───────────┘
                                                         │
        baselines (median lookup, linear, tree) ◄────────┼────────► tuned CatBoost + monotonic LightGBM (Optuna,
-                                                        │          grouped CV) ──► stacking / voting
+                                                        │          grouped CV), voting, stacking
                                                         ▼
                          choose on validation ──► score the test set once ──► quantile range (q10 / q50 / q90)
                                                         │
                                                         ▼
-                         Streamlit app: range + verdict, SHAP "why this price", tax what-if
+                         Streamlit app (LightGBM q10 / q50 / q90): range + verdict, SHAP "why this price", tax what-if
 ```
 
 The target is `log(asking price)`, so errors are relative. Decisions and their reasons are in
@@ -64,6 +64,7 @@ and its gazette sources are in [data/reference/](data/reference/SOURCES.md).
 | validation | voting | 420,938 | 706,802 | 5.4% | 4.2% | 0.960 |
 | validation | stacking | 420,446 | 706,808 | 5.4% | 4.2% | 0.960 |
 | test | catboost (chosen) | 394,075 | 824,639 | 5.1% | 3.6% | 0.957 |
+| test | app_model | 395,729 | 759,012 | 5.1% | 3.5% | 0.955 |
 | other | test_segments / model / Allion | - | - | 4.5% | 4.2% | - |
 | other | test_segments / model / Alto | - | - | 4.0% | 2.5% | - |
 | other | test_segments / model / Aqua | - | - | 5.0% | 3.6% | - |
@@ -111,14 +112,19 @@ Python 3.12. From this folder (`cd "used car price"`):
 python -m venv .venv && .venv\Scripts\activate     # or use the shared ..\.venv
 pip install -r requirements-dev.txt                 # requirements.txt alone is enough to run the app
 
-# Data (slow: about 3.5 hours at one request per 3 s; pages are cached, so reruns fetch nothing)
+# Reproduce everything from the published dataset (about 30 min, mostly Optuna tuning):
+bash scripts/rerun_all.sh --from-dataset
+
+# Or step by step. Data (needs the scraped pages; slow and polite, pages are cached):
 python -m src.data.scrape_riyasewana
+python -m src.data.scrape_ikman
 python -m src.data.parse_listings
-python -m src.data.build_dataset
+python -m src.data.build_dataset          # cleaning, model rules (D58-D61), duplicates, split
 python -m src.data.data_card
 
 # Models, metrics and figures
 python -m src.models.pipeline
+python scripts/app_model_score.py
 python scripts/update_readme.py
 
 # App

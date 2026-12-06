@@ -26,6 +26,7 @@ for m in src.eda src.models.baselines src.models.tune src.models.train src.model
   step "$m"; LOG=$(mktemp); $P -m "$m" > "$LOG" 2>&1 || { tail -30 "$LOG"; exit 1; }
   { grep -v -i "warning\|plot_\|ax =" "$LOG" || true; } | tail -8; rm -f "$LOG"
 done
+$P scripts/app_model_score.py   # D65: report-only test score of the model the app shows
 $P -c "from src.models.evaluate import write_results_md as w; w()"
 $P scripts/update_readme.py
 $P scripts/build_space.py | tail -1

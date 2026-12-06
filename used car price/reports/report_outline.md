@@ -23,7 +23,7 @@ Headings follow the brief's deliverable 4. Every number is copied from the file 
 - Parsing (Rs. / lakhs / M, mileage, cc); personal-data scrub (phones, emails, links, plates; D17).
 - Cleaning rules and drop counts [cleaning_summary.json -> removed_by_reason]; blank-not-drop (D18).
 - Duplicates: fingerprint + TF-IDF > 0.9 (D19) [duplicate_listings_removed].
-- Grouped 70/15/15 split by duplicate group within each model (D6, D19); rare towns grouped in-pipeline (D20).
+- Grouped 70/15/15 split by duplicate group within each model (D6, D19); town kept in the data but dropped as an input (D62); scope 2000+ and model rules (D58-D61).
 - Three feature tiers (PLAN §6); excise estimate meaning (D16); target log(price) (D5).
 
 ## 4. Model selection and tuning
@@ -50,8 +50,8 @@ Headings follow the brief's deliverable 4. Every number is copied from the file 
 ## 7. Limitations and future improvements
 - PLAN §13: asking prices; unverified claims; excise only; association not causation; one snapshot; no photos;
   limited models.
-- Partial crawl coverage (DATA_CARD.md); newest-200 sample (D13); town not district (D14); tax table status.
-- Future: resume crawl, ikman, town->district, customs + CBSL, EVs, weekly rescrape + market monitor, image model.
+- Partial crawl coverage (DATA_CARD.md); newest-200 sample (D13); town not district (D14); tax table status; known data issues (D65).
+- Future: resume crawl, town->district, fix the D65 data issues, customs + CBSL, EVs, weekly rescrape + market monitor, image model.
 
 ## 8. References
 - riyasewana.com; gazettes (SOURCES.md); papers (RELATED_WORK.md); CatBoost, LightGBM, Optuna, SHAP, Streamlit docs;

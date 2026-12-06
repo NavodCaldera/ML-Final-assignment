@@ -12,6 +12,7 @@ import html
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -20,6 +21,16 @@ ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
 REPORTS = ROOT / "reports"
 FIG = "figures"  # relative to reports/
+N_TESTS = os.environ.get("N_TESTS") or next(  # pytest's own count, parametrized cases included
+    (ln.split()[0] for ln in __import__("subprocess").run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q"], cwd=ROOT, capture_output=True, text=True
+    ).stdout.splitlines() if " tests collected" in ln or " test collected" in ln), "the")
+KNOWN_ISSUES = """<li><b>Known data issues found in a final review, not fixed in this version</b> (fixing them needs
+another retrain and re-score; DECISIONS D65): the price-outlier rule falls back to the whole model when a year band
+is thin, so most 2021+ Aquas, Swifts, Priuses and Fits were left out of training (the newest imports are therefore
+under-represented); about 10 near-duplicate listings with differently spelled towns sit in different splits; some
+placeholder mileages (12345, 123456) remain; the engine and fuel rules do not depend on the year (e.g. a 2013
+Prius listed at 2,000 cc passes); and the mileage guarantee holds only with km per year fixed.</li>"""
 
 AUTHOR = os.environ.get("REPORT_AUTHOR", "H. N. C. Caldera (Helessage Navod Chamindu Caldera) · 235511M")
 REPO_URL = "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price"
@@ -162,11 +173,17 @@ def report_html(d):
     sc = f["scope"]
     scope_li = (f"""
 <li><b>Scope:</b> only cars made in 2000 or later are kept ({sc['removed']:,} older cars removed from
-{sc['rows_before']:,}). Older cars, mostly 1980s-90s Corollas and Lancers, are priced mainly on condition, which
+{sc['rows_before']:,}); {f['removed'].get('yom_after_production_end', 0)} more cars dated after their model's
+production ended were dropped, and impossible engine sizes and fuels were set to missing (D59-D61). Older cars,
+mostly 1980s-90s Corollas and Lancers, are priced mainly on condition, which
 the ads do not show, and are not what most buyers compare (DECISIONS D58).</li>""" if sc else "")
     worst = sorted(seg.items(), key=lambda kv: -kv[1]["mape"])[:3]
     worst_txt = ", ".join(f"{k} ({pct(v['mape'])}, n = {v['n']})" for k, v in worst)
     pb = m["test_segments"]["price_band"]
+    at = (m.get("app_model") or {}).get("test")
+    app_row = (f"<tr><td>App model (LightGBM q50)</td><td>{at['mae_lkr']:,.0f}</td><td>{pct(at['mape'])}</td>"
+               f"<td>{pct(at['median_ape'])}</td><td>{at['r2_log']:.3f}</td><td>{at['rmse_log']:.3f}</td></tr>"
+               if at else "")
     top = shap_top(d["shap"])
     top_txt = ", ".join(k for k, _ in top) if top else "age, model, transmission, engine size and body type"
     best_base = min(b["validation"].items(), key=lambda kv: kv[1]["rmse_log"])
@@ -214,7 +231,7 @@ the ads do not show, and are not what most buyers compare (DECISIONS D58).</li>"
         for k, v in tiers.items()
     )
     seg_rows = "\n".join(
-        f"<tr><td>{k}</td><td>{v['n']}</td><td>{pct(v['mape'])}</td><td>{pct(v['median_ape'])}</td></tr>"
+        f"<tr><td>{html.escape(k)}</td><td>{v['n']}</td><td>{pct(v['mape'])}</td><td>{pct(v['median_ape'])}</td></tr>"
         for k, v in pb.items()
     )
 
@@ -247,7 +264,8 @@ are one-way hashes.</p>
 <p><b>Size.</b> The final dataset has <b>{f['rows']:,} cars</b> and {f['cols']} columns ({src} rows by source),
 covering {f['n_models']} car models with ads posted {f['posted']}. Rows per model: {per_model}.</p>
 <p><b>Columns.</b> Make, model, body type, year of manufacture and age, mileage and km per year, engine capacity,
-fuel, gearbox, registration status (registered / unregistered), town, number of owners, asking price (LKR) and log
+fuel, gearbox, registration status (registered / unregistered), town (published, not a model input), number of
+owners, asking price (LKR) and log
 price, keyword flags for seller claims (agent maintained, accident-free, one owner, leased, modified — unverified),
 an excise estimate, a duplicate-group ID and the train / validation / test split. A full column dictionary,
 collection method and limitations are in the data card (<code>DATA_CARD.md</code>), published with the data.</p>
@@ -270,7 +288,7 @@ fingerprint of their facts plus TF-IDF text similarity above 0.9; {f['dups']} du
 latest copy kept.</li>{scope_li}
 <li><b>Split:</b> 70 / 15 / 15 grouped by duplicate group within each model, so copies of one car never sit in both
 train and test: train {f['split']['train']:,}, validation {f['split']['validation']:,}, test
-{f['split']['test']:,}. All learned preprocessing (rare-town grouping, encoders) is fitted on train only.</li>
+{f['split']['test']:,}. All learned preprocessing (category lists, encoders) is fitted on train only.</li>
 <li><b>Target and features:</b> the target is log(price), which makes errors relative and the distribution
 symmetric. Features are in three tiers: (1) ad facts, (2) keyword flags from the description, (3) the excise
 estimate.</li></ul>
@@ -279,9 +297,11 @@ estimate.</li></ul>
 <p><b>Baselines</b> (allowed only for comparison): a median-price lookup by model and age, linear regression on
 log price, and a single decision tree. <b>Complex models:</b> CatBoost and LightGBM gradient-boosted trees, plus a
 voting ensemble and a stacking ensemble of the two. Boosted trees were chosen because price depends non-linearly
-on age and mileage, the data has high-cardinality categorical columns (model, town) that CatBoost and LightGBM
+on age and mileage, the data has high-cardinality categorical columns (model, generation) that CatBoost and LightGBM
 handle natively, and missing values need no imputation. LightGBM uses <b>monotonic constraints</b> so the
-predicted price can never rise with age or mileage, which keeps the app's answers sensible.</p>
+predicted price can never rise with age or mileage <i>with the other inputs held fixed</i>, which keeps the app's
+answers sensible. (km per year is derived from mileage and is not constrained, so a car entered with more mileage
+can still be priced slightly higher; see the limitations.)</p>
 <h3>Comparing model families</h3>
 <p>Before tuning, twelve model families were compared on the same grouped 5-fold split of the training rows
 (out-of-fold predictions; validation and test untouched; notebook <code>02_explore_and_preprocess.ipynb</code>).
@@ -319,7 +339,9 @@ across cheap and expensive cars), and R² and RMSE on log price (the training ob
 {lkr(best_base[1]['mae_lkr'])} to {lkr(chosen_val['mae_lkr'])}. {ensemble_txt} {median_txt}</p>
 <h3>Test ({test['n']} cars, scored once)</h3>
 <table>{HEAD}<tr class="hl"><td>{NAMES[f['chosen']]}</td><td>{test['mae_lkr']:,.0f}</td><td>{pct(test['mape'])}</td>
-<td>{pct(test['median_ape'])}</td><td>{test['r2_log']:.3f}</td><td>{test['rmse_log']:.3f}</td></tr></table>
+<td>{pct(test['median_ape'])}</td><td>{test['r2_log']:.3f}</td><td>{test['rmse_log']:.3f}</td></tr>{app_row}</table>
+<p>The app itself shows the monotonic LightGBM q50 model (trained on train only), chosen for its guaranteed
+behaviour; its own test score is in the second row (report-only, not used for any choice).</p>
 <p>Half of the test cars are priced within {pct(test['median_ape'])} of their asking price. Errors are larger for
 the cheapest and the most expensive cars and for the models with the fewest rows:</p>
 <table><tr><th>Price band</th><th>n</th><th>MAPE</th><th>Median APE</th></tr>{seg_rows}</table>
@@ -331,9 +353,12 @@ quantile regression on the validation set. Target coverage {pct(iv['target'], 0)
 width of {lkr(iv['mean_width_lkr'])}.</p>
 <h3>Does the tax feature help? (ablation, grouped CV on train)</h3>
 <table><tr><th>Features</th><th>MAE (LKR)</th><th>MAPE</th><th>RMSE (log)</th></tr>{ab_rows}</table>
-<p>{html.escape(a['note'])}. Any difference is small: most of the excise information is already carried by model, engine
-capacity and fuel. A leakage check shows random CV would look better than grouped CV by
-{abs(lc['rmse_log_gap_random_minus_grouped']):.4f} log-RMSE, which is why every split is grouped.</p>
+<p>{html.escape(a['note'].rstrip('.'))}. Any difference is small: most of the excise information is already carried
+by model, engine
+capacity and fuel. A leakage check (run on the earlier full listing table, which stays on the author's laptop)
+showed random CV
+looking better than grouped CV by {abs(lc['rmse_log_gap_random_minus_grouped']):.4f} log-RMSE, which is why every
+split is grouped.</p>
 <h3>Explanation (SHAP)</h3>
 <p>The features that move the price most are {top_txt}.</p>
 <div class="two"><figure><img src="{FIG}/shap_bar.png"><figcaption>Global importance (mean |SHAP|).</figcaption>
@@ -342,7 +367,7 @@ capacity and fuel. A leakage check shows random CV would look better than groupe
 
 <h2>6. Application and deployment</h2>
 <p>The application is a Streamlit web app. In the sidebar the user picks the make and model and enters the year,
-mileage, engine capacity, fuel, gearbox, town, condition and the asking price. Four tabs show the result:</p>
+mileage, engine capacity, fuel, gearbox, condition and the asking price. Four tabs show the result:</p>
 <ul><li><b>Worth buying?</b> — the fair range (10th / 50th / 90th percentile), where the asking price falls, and
 the verdict.</li>
 <li><b>Why this price</b> — a chart of each feature's SHAP contribution and a plain-language list of what
@@ -353,7 +378,7 @@ association learned across cars, not a causal effect).</li>
 <p>Inputs outside the training data (for example a very old car or an unseen model) show a warning. The app is
 deployed publicly on Streamlit Community Cloud (Python 3.12) from the repository's <code>main</code> branch:
 <b>{APP_URL}</b>. A Docker build for a Hugging Face Space is kept as a backup. The repository has the full
-pipeline as Python modules (<code>src/</code>), 168 automated tests, lint checks and step-by-step commits.</p>
+pipeline as Python modules (<code>src/</code>), {N_TESTS} automated tests, lint checks and step-by-step commits.</p>
 
 <h2>7. Limitations and future improvements</h2>
 <ul>
@@ -361,8 +386,9 @@ pipeline as Python modules (<code>src/</code>), 168 automated tests, lint checks
 <li>Keyword flags (accident-free, agent maintained) are unverified seller claims.</li>
 <li>The data is one snapshot (ads posted {f['posted']}); the market moves, so the model needs regular
 retraining.</li>
-<li>Only {f['n_models']} common models are covered; some (Grace, Lancer, Prius, Swift) have few rows and larger
-errors.</li>
+<li>Only {f['n_models']} common models are covered; some have few rows (Grace 13, Lancer 115, Allion 138), so
+their per-model scores are noisy; segments with n below 10 (e.g. Rs 20 M+) are not reliable.</li>
+{KNOWN_ISSUES}
 <li>The excise estimate covers excise for an equivalent new import, not every tax and fee; the what-if shows an
 association, not a proven causal effect.</li>
 <li>Paint and interior condition need photos, which are out of scope.</li></ul>

@@ -275,5 +275,17 @@
       }
     },
     "method": "q10 / q90: LightGBM quantile objective (alpha 0.1 / 0.9, unconstrained: LightGBM forbids monotone constraints with it); q50: monotonic LightGBM (L2 on log price); tuned LightGBM settings; fitted on train; CQR offset per car model (Mondrian, D53; global offset for models with < 40 validation cars) from validation; coverage on test"
+  },
+  "app_model": {
+    "test": {
+      "mae_lkr": 395728.8613712956,
+      "rmse_lkr": 759011.6965535234,
+      "mape": 0.051467489766757316,
+      "median_ape": 0.03537330324469035,
+      "r2_log": 0.9553034294897458,
+      "rmse_log": 0.0797572753065759,
+      "n": 846
+    },
+    "model": "monotonic LightGBM q50 (quantile_models.joblib), trained on train only"
   }
 }

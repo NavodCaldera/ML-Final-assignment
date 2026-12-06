@@ -120,7 +120,7 @@ Bounds: price Rs. 500,000 to Rs. 150,000,000; mileage at most 500,000 km; year o
 
 The same car is often reposted with an edited price. Listings are linked when their fingerprint matches (model, year, mileage to 1,000 km, price to Rs. 50,000, town) or their descriptions are near-identical (TF-IDF cosine > 0.9) with the same model and year (DECISIONS D19). 711 duplicate listings were removed, keeping the latest listing of each group. The `split` column assigns whole duplicate groups to train / validation / test (70 / 15 / 15 within each model), so copies of one car never sit in two splits.
 
-**Scope (DECISIONS D58):** only cars made in 2000 or later are kept: 836 older cars were removed from 6,522, leaving 5,680. Older cars (mostly 1980s-90s Corollas and Lancers) are priced mainly on condition, which the ads do not show.
+**Scope (DECISIONS D58):** only cars made in 2000 or later are kept: 836 older cars were removed from 6,522, then 6 cars dated after their model's production ended were dropped (D59), leaving 5,680. Older cars (mostly 1980s-90s Corollas and Lancers) are priced mainly on condition, which the ads do not show.
 
 ## Limitations
 

@@ -26,9 +26,10 @@ from src.config import MILEAGE_MAX, MIN_YOM, MODELS_DIR, SCRAPE_YEAR  # noqa: E4
 from src.models.intervals import predict_range  # noqa: E402
 
 LINKS = {
-    "GitHub repository": None,  # filled in after the repo is public
+    "GitHub repository": "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price",
     "Dataset (Kaggle)": None,  # filled in after upload
-    "Dataset (Hugging Face)": None,
+    "Dataset files and data card (GitHub)":
+        "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed",
 }
 LIMITATIONS = [
     "Prices are **asking prices**, not sale prices.",
@@ -38,7 +39,8 @@ LIMITATIONS = [
     "The tax what-if shows associations learned across cars, not a proven causal effect.",
     "A single scrape snapshot: no long time series, so the model must be retrained as the market moves.",
     "Paint and interior condition need photos, which are out of scope.",
-    "Only about 20 car models; motorbikes, three-wheelers and commercial vehicles are not covered.",
+    "Only 13 car models, made in 2000 or later; motorbikes, three-wheelers and commercial vehicles are not covered.",
+    "The newest imports (2021 onwards) have few training cars, so their ranges are less certain.",
 ]
 WHAT_IF_CAPTION = (
     "Scenario estimate: the model learns how prices relate to tax across cars. It is not a proven causal effect."
@@ -80,8 +82,11 @@ def render_about(art: dict) -> None:
     metrics = art.get("metrics") or {}
     test, intervals = metrics.get("test"), metrics.get("intervals")
     if test or intervals:
-        st.markdown("**How accurate is it?** (held-out test cars, scored once)")
-        rows = {k: v for k, v in (test or {}).items() if isinstance(v, int | float)}
+        st.markdown("**How accurate is it?** (held-out test cars)")
+        app_test = (metrics.get("app_model") or {}).get("test") or {}
+        rows = {f"this app's model: {k}": v for k, v in app_test.items() if isinstance(v, int | float)}
+        rows |= {f"best model ({metrics.get('chosen', 'chosen')}): {k}": v
+                 for k, v in (test or {}).items() if isinstance(v, int | float)}
         rows |= {f"interval {k}": v for k, v in (intervals or {}).items() if isinstance(v, int | float)}
         st.dataframe(pd.DataFrame({"metric": list(rows), "value": list(rows.values())}), hide_index=True)
     st.markdown("**Limitations**\n" + "\n".join(f"- {item}" for item in LIMITATIONS))
