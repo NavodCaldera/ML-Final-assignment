@@ -22,11 +22,11 @@ H. N. C. Caldera (Helessage Navod Chamindu Caldera) · 235511M<br>App: (deployme
 <li>The app gives: <b>fair price range</b> · <b>verdict</b> (Good deal / Fair / Overpriced / Suspiciously cheap)
 · <b>why</b> (SHAP) · <b>tax what-if</b></li></ul><div class="foot">2 / 8</div></div>
 <div class="s"><h2>The dataset: collected for this project</h2><div class="row">
-<div class="kpi"><div class="big">2,827</div><div>cars after cleaning</div></div>
-<div class="kpi"><div class="big">13</div><div>car models</div></div>
+<div class="kpi"><div class="big">6,232</div><div>cars after cleaning</div></div>
+<div class="kpi"><div class="big">18</div><div>car models</div></div>
 <div class="kpi"><div class="big">30</div><div>columns</div></div></div><ul>
 <li>riyasewana.com + ikman.lk, polite cached crawl, robots.txt respected</li>
-<li>3,648 listings → 3,051 clean → 224 duplicates removed</li>
+<li>8,518 listings → 6,910 clean → 678 duplicates removed</li>
 <li>Excise estimate from the 2025 gazettes for 88 % of cars · facts only, published with a
 data card</li></ul><div class="foot">3 / 8</div></div>
 <div class="s"><h2>Method</h2><ul>
@@ -37,12 +37,12 @@ data card</li></ul><div class="foot">3 / 8</div></div>
 <li>Complex: CatBoost, <b>LightGBM with monotonic constraints</b>, voting, stacking</li>
 <li>Optuna tuning, 5-fold grouped CV: LightGBM 60 trials, CatBoost
 40 trials</li></ul><div class="foot">4 / 8</div></div>
-<div class="s"><h2>Results (validation, 425 cars)</h2>
-<table><tr><th>Model</th><th>MAPE</th><th>MAE (LKR)</th></tr><tr><td>Median lookup (model, age)</td><td>9.4 %</td><td>512,935</td></tr><tr><td>Linear regression (log price)</td><td>9.7 %</td><td>589,657</td></tr><tr><td>Decision tree</td><td>8.8 %</td><td>553,693</td></tr><tr><td>CatBoost (tuned)</td><td>7.4 %</td><td>441,951</td></tr><tr><td>LightGBM (tuned, monotonic)</td><td>7.5 %</td><td>453,990</td></tr><tr class="hl"><td>Voting (CatBoost + LightGBM)</td><td>7.3 %</td><td>436,642</td></tr><tr><td>Stacking (ridge meta-model)</td><td>7.3 %</td><td>435,631</td></tr></table>
-<p><b>Test, scored once (Voting (CatBoost + LightGBM)):</b> MAPE 6.7 % · median error
-4.1 % · R² (log) 0.969<br>
-<b>80 % price range:</b> covers 84.5 % of test cars · <b>tax feature:</b> CV log-RMSE
-0.1227 → 0.1208 (small gain)</p><div class="foot">5 / 8</div></div>
+<div class="s"><h2>Results (validation, 934 cars)</h2>
+<table><tr><th>Model</th><th>MAPE</th><th>MAE (LKR)</th></tr><tr><td>Median lookup (model, age)</td><td>9.8 %</td><td>491,761</td></tr><tr><td>Linear regression (log price)</td><td>11.3 %</td><td>602,228</td></tr><tr><td>Decision tree</td><td>9.3 %</td><td>482,433</td></tr><tr><td>CatBoost (tuned)</td><td>8.6 %</td><td>443,019</td></tr><tr><td>LightGBM (tuned, monotonic)</td><td>8.8 %</td><td>453,240</td></tr><tr class="hl"><td>Voting (CatBoost + LightGBM)</td><td>8.6 %</td><td>441,493</td></tr><tr><td>Stacking (ridge meta-model)</td><td>8.6 %</td><td>439,135</td></tr></table>
+<p><b>Test, scored once (Voting (CatBoost + LightGBM)):</b> MAPE 8.3 % · median error
+4.9 % · R² (log) 0.939<br>
+<b>80 % price range:</b> covers 78.3 % of test cars · <b>tax feature:</b> CV log-RMSE
+0.1390 → 0.1386 (small gain)</p><div class="foot">5 / 8</div></div>
 <div class="s"><h2>Why this price? (SHAP)</h2><div class="row">
 <img src="figures/shap_bar.png" style="width:48%"><img src="figures/shap_waterfall_typical.png" style="width:48%">
 </div><div class="foot">6 / 8</div></div>
@@ -51,6 +51,6 @@ data card</li></ul><div class="foot">3 / 8</div></div>
 <li>Why this price: SHAP explanation</li><li>Tax what-if: move the excise slider</li></ol><div class="foot">7 / 8</div></div>
 <div class="s"><h2>Limitations and next steps</h2><ul>
 <li>Asking prices, not sale prices · seller claims unverified</li>
-<li>One snapshot; 13 models; tax what-if is an association, not causal</li>
+<li>One snapshot; 18 models; tax what-if is an association, not causal</li>
 <li>Next: more models and EVs, weekly re-scrape and market monitor, photo-based condition</li></ul>
 <p style="font-size:11pt">Repo: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price<br>Dataset: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed<br>App: (deployment link to be added)</p><div class="foot">8 / 8</div></div></body></html>

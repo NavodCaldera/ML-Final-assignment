@@ -37,8 +37,8 @@ User-Agent, every page cached so nothing is fetched twice, and the paths disallo
 <code>robots.txt</code> never requested. Because both sites' terms restrict republishing, only
 <b>structured facts</b> are published (no ad text, photos, seller names, phone numbers or URLs) and listing IDs
 are one-way hashes.</p>
-<p><b>Size.</b> The final dataset has <b>2,827 cars</b> and 30 columns (riyasewana 1,721 and ikman 1,106 rows by source),
-covering 13 car models with ads posted 07 Oct 2026 to 05 Dec 2026. Rows per model: Vitz 402, Axio 386, Aqua 372, Premio 366, Wagon-R 342, Corolla 313, Alto 164, Allion 138, Fit 99, Swift 84, Lancer 82, Prius 66, Grace 13.</p>
+<p><b>Size.</b> The final dataset has <b>6,232 cars</b> and 30 columns (riyasewana 4,113 and ikman 2,119 rows by source),
+covering 18 car models with ads posted 07 Sep 2026 to 06 Dec 2026. Rows per model: Corolla 827, Wagon-R 634, Axio 629, Fit 580, Premio 475, Lancer 445, Vitz 402, Aqua 372, Swift 369, Alto 349, Prius 306, Sunny 161, Roomy 159, Yaris 146, Mira 139, Allion 138, Dayz 88, Grace 13.</p>
 <p><b>Columns.</b> Make, model, body type, year of manufacture and age, mileage and km per year, engine capacity,
 fuel, gearbox, registration status (registered / unregistered), town, number of owners, asking price (LKR) and log
 price, keyword flags for seller claims (agent maintained, accident-free, one owner, leased, modified — unverified),
@@ -46,7 +46,7 @@ an excise estimate, a duplicate-group ID and the train / validation / test split
 collection method and limitations are in the data card (<code>DATA_CARD.md</code>), published with the data.</p>
 <p><b>Tax table.</b> Excise duty bands for motor cars (HS 87.03) were typed from Gazette Extraordinary 2418/43,
 2421/42 and 2434/04 (2025), each row with its gazette number and page. An excise estimate could be computed for
-87.7 % of the cars; the rest are left blank rather than guessed.</p>
+88.0 % of the cars; the rest are left blank rather than guessed.</p>
 <div class="two">
 <figure><img src="figures/eda_price_vs_age_by_fuel.png"><figcaption>Price falls with age; hybrids hold value.
 </figcaption></figure>
@@ -56,14 +56,14 @@ collection method and limitations are in the data card (<code>DATA_CARD.md</code
 <ul>
 <li><b>Parsing:</b> prices written as "Rs.", "lakhs" or "M", mileage and engine capacity were converted to numbers;
 phone numbers, emails and links were scrubbed from the text before keyword flags were derived.</li>
-<li><b>Cleaning:</b> 3,648 parsed listings → 3,051 usable rows. Removed: engine cc set missing 23, mileage set missing 143, brand new 17, price missing 551, price below min 9, yom invalid 18, mileage impossible 2.
+<li><b>Cleaning:</b> 8,518 parsed listings → 6,910 usable rows. Removed: engine cc set missing 75, mileage set missing 514, brand new 21, price missing 1467, price below min 31, yom invalid 83, mileage impossible 6.
 Missing optional values are left blank (the tree models handle them), not used as a reason to drop a row.</li>
 <li><b>Duplicates:</b> the same car is often posted several times or on both sites. Listings were grouped by a
-fingerprint of their facts plus TF-IDF text similarity above 0.9; 224 duplicates were removed and the
+fingerprint of their facts plus TF-IDF text similarity above 0.9; 678 duplicates were removed and the
 latest copy kept.</li>
 <li><b>Split:</b> 70 / 15 / 15 grouped by duplicate group within each model, so copies of one car never sit in both
-train and test: train 1,977, validation 425, test
-425. All learned preprocessing (rare-town grouping, encoders) is fitted on train only.</li>
+train and test: train 4,361, validation 934, test
+937. All learned preprocessing (rare-town grouping, encoders) is fitted on train only.</li>
 <li><b>Target and features:</b> the target is log(price), which makes errors relative and the distribution
 symmetric. Features are in three tiers: (1) ad facts, (2) keyword flags from the description, (3) the excise
 estimate.</li></ul>
@@ -78,9 +78,9 @@ predicted price can never rise with age or mileage, which keeps the app's answer
 <p><b>Tuning</b> used Optuna (TPE sampler) on the training rows only, with 5-fold GroupKFold on the duplicate group
 and pooled RMSE of log price as the objective:</p>
 <table><tr><th>Model</th><th>Trials</th><th>Best CV RMSE (log)</th><th>Time</th><th>Search space</th></tr>
-<tr><td>LightGBM (tuned, monotonic)</td><td>60</td><td>0.1208</td><td>184 s</td><td style='font-size:8.5pt'>n_estimators: int 100-1500; learning_rate: log-uniform 0.01-0.2; num_leaves: int 4-64; min_child_samples: int 5-50; subsample: uniform 0.6-1.0 (bagging every iteration); colsample_bytree: uniform 0.4-1.0; reg_lambda: log-uniform 1e-3-30; min_data_per_group: int 5-100 (rows per category in a categorical split); cat_smooth: log-uniform 1-50</td></tr>
-<tr><td>CatBoost (tuned)</td><td>40</td><td>0.1156</td><td>1756 s</td><td style='font-size:8.5pt'>iterations: int 200-1000; learning_rate: log-uniform 0.02-0.2; depth: int 3-8; l2_leaf_reg: log-uniform 1-30; random_strength: uniform 0-2; bagging_temperature: uniform 0-1</td></tr></table>
-<p>Best LightGBM: n_estimators = 601, learning_rate = 0.0137, num_leaves = 26, min_child_samples = 25, subsample = 0.825, colsample_bytree = 0.756, reg_lambda = 0.00232, min_data_per_group = 77, cat_smooth = 30.1.<br>Best CatBoost: iterations = 464, learning_rate = 0.0284, depth = 8, l2_leaf_reg = 1.11, random_strength = 0.66, bagging_temperature = 0.572.</p>
+<tr><td>LightGBM (tuned, monotonic)</td><td>60</td><td>0.1386</td><td>182 s</td><td style='font-size:8.5pt'>n_estimators: int 100-1500; learning_rate: log-uniform 0.01-0.2; num_leaves: int 4-64; min_child_samples: int 5-50; subsample: uniform 0.6-1.0 (bagging every iteration); colsample_bytree: uniform 0.4-1.0; reg_lambda: log-uniform 1e-3-30; min_data_per_group: int 5-100 (rows per category in a categorical split); cat_smooth: log-uniform 1-50</td></tr>
+<tr><td>CatBoost (tuned)</td><td>40</td><td>0.1333</td><td>955 s</td><td style='font-size:8.5pt'>iterations: int 200-1000; learning_rate: log-uniform 0.02-0.2; depth: int 3-8; l2_leaf_reg: log-uniform 1-30; random_strength: uniform 0-2; bagging_temperature: uniform 0-1</td></tr></table>
+<p>Best LightGBM: n_estimators = 320, learning_rate = 0.014, num_leaves = 60, min_child_samples = 5, subsample = 0.677, colsample_bytree = 0.668, reg_lambda = 1.5, min_data_per_group = 66, cat_smooth = 13.8.<br>Best CatBoost: iterations = 557, learning_rate = 0.0466, depth = 6, l2_leaf_reg = 1.13, random_strength = 1.48, bagging_temperature = 0.372.</p>
 <p>The final model was chosen by the <b>lowest validation RMSE of log price among catboost, lightgbm, voting, stacking</b>: <b>Voting (CatBoost + LightGBM)</b>. It was then
 refitted on train + validation and the test set was scored <b>once</b>.</p>
 <div class="two"><figure><img src="figures/tuning_history_lightgbm.png"><figcaption>Optuna history, LightGBM.
@@ -90,40 +90,40 @@ importance, LightGBM.</figcaption></figure></div>
 <h2>5. Evaluation results</h2>
 <p>Metrics: MAE in rupees (what a buyer feels), MAPE and median absolute percentage error (relative error, fair
 across cheap and expensive cars), and R² and RMSE on log price (the training objective).</p>
-<h3>Validation (425 cars, every model fitted on train)</h3>
-<table><tr><th>Model</th><th>MAE (LKR)</th><th>MAPE</th><th>Median APE</th><th>R² (log)</th><th>RMSE (log)</th></tr><tr><td>Median lookup (model, age) <i>(baseline)</i></td><td>512,935</td><td>9.4 %</td><td>4.4 %</td><td>0.913</td><td>0.174</td></tr>
-<tr><td>Linear regression (log price) <i>(baseline)</i></td><td>589,657</td><td>9.7 %</td><td>6.6 %</td><td>0.944</td><td>0.139</td></tr>
-<tr><td>Decision tree <i>(baseline)</i></td><td>553,693</td><td>8.8 %</td><td>5.2 %</td><td>0.946</td><td>0.137</td></tr><tr><td>CatBoost (tuned)</td><td>441,951</td><td>7.4 %</td><td>4.6 %</td><td>0.962</td><td>0.114</td></tr>
-<tr><td>LightGBM (tuned, monotonic)</td><td>453,990</td><td>7.5 %</td><td>4.5 %</td><td>0.963</td><td>0.113</td></tr>
-<tr class="hl"><td>Voting (CatBoost + LightGBM)</td><td>436,642</td><td>7.3 %</td><td>4.4 %</td><td>0.964</td><td>0.111</td></tr>
-<tr><td>Stacking (ridge meta-model)</td><td>435,631</td><td>7.3 %</td><td>4.5 %</td><td>0.964</td><td>0.111</td></tr></table>
-<p>The chosen model cuts the validation MAPE from 8.8 % (best baseline by log-RMSE,
-decision tree) to 7.3 % and the MAE from
-Rs. 553,693 to Rs. 436,642. Combining CatBoost and LightGBM gave a small further gain over either model alone, so the ensemble was chosen. The difference is not uniform: on the median error the simple median lookup (4.4 %) is as good as the complex model (4.4 %). For a typical, common car a simple average is already close; the complex model's advantage is on unusual cars, where it makes far fewer large errors (RMSE in rupees).</p>
-<h3>Test (425 cars, scored once)</h3>
-<table><tr><th>Model</th><th>MAE (LKR)</th><th>MAPE</th><th>Median APE</th><th>R² (log)</th><th>RMSE (log)</th></tr><tr class="hl"><td>Voting (CatBoost + LightGBM)</td><td>461,695</td><td>6.7 %</td>
-<td>4.1 %</td><td>0.969</td><td>0.109</td></tr></table>
-<p>Half of the test cars are priced within 4.1 % of their asking price. Errors are larger for
+<h3>Validation (934 cars, every model fitted on train)</h3>
+<table><tr><th>Model</th><th>MAE (LKR)</th><th>MAPE</th><th>Median APE</th><th>R² (log)</th><th>RMSE (log)</th></tr><tr><td>Median lookup (model, age) <i>(baseline)</i></td><td>491,761</td><td>9.8 %</td><td>4.6 %</td><td>0.917</td><td>0.177</td></tr>
+<tr><td>Linear regression (log price) <i>(baseline)</i></td><td>602,228</td><td>11.3 %</td><td>7.3 %</td><td>0.926</td><td>0.167</td></tr>
+<tr><td>Decision tree <i>(baseline)</i></td><td>482,433</td><td>9.3 %</td><td>5.0 %</td><td>0.941</td><td>0.149</td></tr><tr><td>CatBoost (tuned)</td><td>443,019</td><td>8.6 %</td><td>4.7 %</td><td>0.948</td><td>0.140</td></tr>
+<tr><td>LightGBM (tuned, monotonic)</td><td>453,240</td><td>8.8 %</td><td>4.9 %</td><td>0.947</td><td>0.142</td></tr>
+<tr class="hl"><td>Voting (CatBoost + LightGBM)</td><td>441,493</td><td>8.6 %</td><td>4.7 %</td><td>0.949</td><td>0.139</td></tr>
+<tr><td>Stacking (ridge meta-model)</td><td>439,135</td><td>8.6 %</td><td>4.8 %</td><td>0.949</td><td>0.139</td></tr></table>
+<p>The chosen model cuts the validation MAPE from 9.3 % (best baseline by log-RMSE,
+decision tree) to 8.6 % and the MAE from
+Rs. 482,433 to Rs. 441,493. Combining CatBoost and LightGBM gave a small further gain over either model alone, so the ensemble was chosen. The difference is not uniform: on the median error the simple median lookup (4.6 %) is as good as the complex model (4.7 %). For a typical, common car a simple average is already close; the complex model's advantage is on unusual cars, where it makes far fewer large errors (RMSE in rupees).</p>
+<h3>Test (937 cars, scored once)</h3>
+<table><tr><th>Model</th><th>MAE (LKR)</th><th>MAPE</th><th>Median APE</th><th>R² (log)</th><th>RMSE (log)</th></tr><tr class="hl"><td>Voting (CatBoost + LightGBM)</td><td>436,284</td><td>8.3 %</td>
+<td>4.9 %</td><td>0.939</td><td>0.158</td></tr></table>
+<p>Half of the test cars are priced within 4.9 % of their asking price. Errors are larger for
 the cheapest and the most expensive cars and for the models with the fewest rows:</p>
-<table><tr><th>Price band</th><th>n</th><th>MAPE</th><th>Median APE</th></tr><tr><td>< 5M</td><td>68</td><td>17.1 %</td><td>9.6 %</td></tr>
-<tr><td>5-10M</td><td>272</td><td>4.4 %</td><td>3.5 %</td></tr>
-<tr><td>10-20M</td><td>79</td><td>4.8 %</td><td>3.5 %</td></tr>
-<tr><td>>= 20M</td><td>6</td><td>17.6 %</td><td>13.1 %</td></tr></table>
-<p>Hardest models on test: Lancer (20.7 %, n = 13), Corolla (15.4 %, n = 47), Prius (12.8 %, n = 10).</p>
+<table><tr><th>Price band</th><th>n</th><th>MAPE</th><th>Median APE</th></tr><tr><td>< 5M</td><td>246</td><td>16.3 %</td><td>9.7 %</td></tr>
+<tr><td>5-10M</td><td>559</td><td>5.2 %</td><td>4.1 %</td></tr>
+<tr><td>10-20M</td><td>130</td><td>6.7 %</td><td>4.6 %</td></tr>
+<tr><td>>= 20M</td><td>2</td><td>8.6 %</td><td>8.6 %</td></tr></table>
+<p>Hardest models on test: Lancer (23.5 %, n = 66), Sunny (17.8 %, n = 24), Corolla (13.3 %, n = 124).</p>
 <h3>Price range</h3>
 <p>The fair range comes from LightGBM quantile models (10th and 90th percentile) calibrated with conformalized
 quantile regression on the validation set. Target coverage 80 %; test coverage
-76.7 % before calibration and <b>84.5 %</b> after, with a mean range
-width of Rs. 2,086,277.</p>
+78.3 % before calibration and <b>78.3 %</b> after, with a mean range
+width of Rs. 2,504,594.</p>
 <h3>Does the tax feature help? (ablation, grouped CV on train)</h3>
-<table><tr><th>Features</th><th>MAE (LKR)</th><th>MAPE</th><th>RMSE (log)</th></tr><tr><td>tier1</td><td>473,579</td><td>7.4 %</td><td>0.1220</td></tr>
-<tr><td>tier1+2</td><td>475,969</td><td>7.4 %</td><td>0.1227</td></tr>
-<tr><td>tier1+2+3</td><td>476,040</td><td>7.4 %</td><td>0.1208</td></tr></table>
-<p>Tier 3 note: adding excise_estimate_lkr changes CV log-RMSE from 0.1227 to 0.1208 (better).. The gain is small: most of the excise information is already carried by model, engine
+<table><tr><th>Features</th><th>MAE (LKR)</th><th>MAPE</th><th>RMSE (log)</th></tr><tr><td>tier1</td><td>467,510</td><td>8.7 %</td><td>0.1393</td></tr>
+<tr><td>tier1+2</td><td>465,542</td><td>8.6 %</td><td>0.1390</td></tr>
+<tr><td>tier1+2+3</td><td>464,016</td><td>8.6 %</td><td>0.1386</td></tr></table>
+<p>Tier 3 note: adding excise_estimate_lkr changes CV log-RMSE from 0.1390 to 0.1386 (better).. The gain is small: most of the excise information is already carried by model, engine
 capacity and fuel. A leakage check shows random CV would look better than grouped CV by
-0.0044 log-RMSE, which is why every split is grouped.</p>
+0.0006 log-RMSE, which is why every split is grouped.</p>
 <h3>Explanation (SHAP)</h3>
-<p>The features that move the price most are age, model, transmission, engine_cc, body_type.</p>
+<p>The features that move the price most are age, model, transmission, make, excise_estimate_lkr.</p>
 <div class="two"><figure><img src="figures/shap_bar.png"><figcaption>Global importance (mean |SHAP|).</figcaption>
 </figure><figure><img src="figures/shap_waterfall_typical.png"><figcaption>One car explained.</figcaption></figure>
 </div>
@@ -147,9 +147,9 @@ pipeline as Python modules (<code>src/</code>), 168 automated tests, lint checks
 <ul>
 <li>Prices are <b>asking prices</b>, not final sale prices.</li>
 <li>Keyword flags (accident-free, agent maintained) are unverified seller claims.</li>
-<li>The data is one snapshot (ads posted 07 Oct 2026 to 05 Dec 2026); the market moves, so the model needs regular
+<li>The data is one snapshot (ads posted 07 Sep 2026 to 06 Dec 2026); the market moves, so the model needs regular
 retraining.</li>
-<li>Only 13 common models are covered; some (Grace, Lancer, Prius, Swift) have few rows and larger
+<li>Only 18 common models are covered; some (Grace, Lancer, Prius, Swift) have few rows and larger
 errors.</li>
 <li>The excise estimate covers excise for an equivalent new import, not every tax and fee; the what-if shows an
 association, not a proven causal effect.</li>
