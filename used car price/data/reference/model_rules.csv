@@ -1,0 +1,20 @@
+# Sanity rules per model (DECISIONS D59, D60), from manufacturer specifications of the generations sold since 2000.
+# last_yom: last year any version of the model was built (empty = still in production). A listing with a later year
+#   is a typo and is dropped (D59).
+# valid_fuel: fuel types any version of the model was sold with; any other value is a typo -> missing (D61).
+# valid_cc: engine families as cc ranges, wide enough for sellers' rounding (1,496 cc is written 1490 or 1500).
+#   A size outside every range is not a real engine for the model: it is set to missing, the row is kept (D60).
+model,last_yom,valid_cc,valid_fuel,note
+Allion,2021,1440-1550;1750-1850;1950-2050,petrol,"1.5 / 1.8 / 2.0; production ended 2021"
+Premio,2021,1440-1550;1750-1850;1950-2050,petrol,"1.5 / 1.8 / 2.0; production ended 2021"
+Grace,2020,1440-1550,hybrid;petrol,"1.5 hybrid; production ended 2020"
+Vitz,2020,950-1050;1250-1380;1440-1550,petrol;hybrid;diesel,"1.0 / 1.3 / 1.5; renamed Yaris in 2020"
+Lancer,2021,1250-1650;1750-2050,petrol;diesel,"1.3-1.6 / 1.8-2.0; Japan to 2017, Taiwan Grand Lancer to 2021"
+Aqua,,1440-1550,hybrid,"1.5 hybrid only"
+Axio,,1250-1380;1440-1550;1750-1850,petrol;hybrid,"1.3 / 1.5 / 1.8"
+Corolla,,1150-1650;1750-2050;2150-2250,petrol;hybrid;diesel,"1.2T / 1.3-1.6 / 1.8-2.0 incl. 2.0 diesel / 2.2 diesel"
+Fit,,1150-1400;1440-1550,petrol;hybrid,"1.2-1.3 / 1.5"
+Prius,,1440-1550;1750-1850;1950-2050,hybrid,"1.5 / 1.8 / 2.0 (2023)"
+Swift,,950-1050;1150-1650,petrol;hybrid;diesel,"1.0 / 1.2-1.6"
+Alto,,600-700;750-850;950-1050,petrol;hybrid,"658 kei / 796 Maruti / 998 K10"
+Wagon R,,600-700;950-1100,petrol;hybrid,"658 kei / 998-1061 Maruti"
