@@ -1,0 +1,28 @@
+# Model generations by year of manufacture (DECISIONS D51). Approximate Japanese-market production years from the
+# Wikipedia pages in `source`; boundary years may differ by a year for a given car. Only models whose name covers
+# several very different generations are listed; every other model gets its own name as the generation.
+make,model,generation,yom_from,yom_to,source
+Toyota,Corolla,E70 or older,1980,1983,https://en.wikipedia.org/wiki/Toyota_Corolla
+Toyota,Corolla,E80,1984,1987,https://en.wikipedia.org/wiki/Toyota_Corolla_(E80)
+Toyota,Corolla,E90,1988,1991,https://en.wikipedia.org/wiki/Toyota_Corolla_(E90)
+Toyota,Corolla,E100,1992,1995,https://en.wikipedia.org/wiki/Toyota_Corolla_(E100)
+Toyota,Corolla,E110,1996,2000,https://en.wikipedia.org/wiki/Toyota_Corolla_(E110)
+Toyota,Corolla,E120 (121),2001,2006,https://en.wikipedia.org/wiki/Toyota_Corolla_(E120)
+Toyota,Corolla,E140 (141),2007,2012,https://en.wikipedia.org/wiki/Toyota_Corolla_(E140)
+Toyota,Corolla,E160,2013,2018,https://en.wikipedia.org/wiki/Toyota_Corolla_(E160)
+Toyota,Corolla,E210,2019,2026,https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)
+Mitsubishi,Lancer,early (C11 / C12 or older),1980,1991,https://en.wikipedia.org/wiki/Mitsubishi_Lancer
+Mitsubishi,Lancer,CB / CD,1992,1995,https://en.wikipedia.org/wiki/Mitsubishi_Lancer
+Mitsubishi,Lancer,CK,1996,2000,https://en.wikipedia.org/wiki/Mitsubishi_Lancer
+Mitsubishi,Lancer,CS (Cedia),2001,2007,https://en.wikipedia.org/wiki/Mitsubishi_Lancer_(CS)
+Mitsubishi,Lancer,CY (EX),2008,2026,https://en.wikipedia.org/wiki/Mitsubishi_Lancer_(CY)
+Nissan,Sunny,B11 or older,1980,1985,https://en.wikipedia.org/wiki/Nissan_Sunny
+Nissan,Sunny,B12,1986,1990,https://en.wikipedia.org/wiki/Nissan_Sunny_(B12)
+Nissan,Sunny,B13 / B14,1991,1998,https://en.wikipedia.org/wiki/Nissan_Sunny
+Nissan,Sunny,B15,1999,2004,https://en.wikipedia.org/wiki/Nissan_Sunny_(B15)
+Nissan,Sunny,N17 or newer,2005,2026,https://en.wikipedia.org/wiki/Nissan_Sunny_(N17)
+Suzuki,Swift,early (Cultus),1980,2003,https://en.wikipedia.org/wiki/Suzuki_Cultus
+Suzuki,Swift,2nd gen (RS / ZC),2004,2010,https://en.wikipedia.org/wiki/Suzuki_Swift
+Suzuki,Swift,3rd gen (ZC72),2011,2016,https://en.wikipedia.org/wiki/Suzuki_Swift
+Suzuki,Swift,4th gen (A2L),2017,2023,https://en.wikipedia.org/wiki/Suzuki_Swift
+Suzuki,Swift,5th gen,2024,2026,https://en.wikipedia.org/wiki/Suzuki_Swift

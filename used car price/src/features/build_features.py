@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import SCRAPE_YEAR
+from src.features.generation import add_generation
 from src.features.tax import REFERENCE_AGE_YEARS, excise_estimate
 from src.features.text_flags import text_flags
 
@@ -18,6 +19,7 @@ from src.features.text_flags import text_flags
 def add_features(df: pd.DataFrame, tax_table: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["age"] = SCRAPE_YEAR - df["yom"]
+    df["generation"] = add_generation(df)
     df["km_per_year"] = df["mileage_km"] / df["age"].clip(lower=1)
     flags = pd.DataFrame([text_flags(t) for t in df["description_clean"].fillna("")], index=df.index)
     df = pd.concat([df, flags], axis=1)
