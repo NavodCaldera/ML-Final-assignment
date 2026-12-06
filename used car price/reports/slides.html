@@ -15,12 +15,12 @@ padding: 2mm 3mm; text-align: left; } tr.hl td { background: #fff6d6; font-weigh
 img { max-height: 92mm; max-width: 100%; }
 </style></head><body><div class="s title"><h1>Is This Used Car Worth Buying?</h1><p>A tax-aware fair-value and deal checker
 for Sri Lanka's used car market</p><p style="font-size:12pt;margin-top:18mm">CM3720 Machine Learning ·
-H. N. C. Caldera (Helessage Navod Chamindu Caldera) · 235511M<br>App: https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app</p><div class="foot">1 / 8</div></div>
+H. N. C. Caldera (Helessage Navod Chamindu Caldera) · 235511M<br>App: https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app</p><div class="foot">1 / 9</div></div>
 <div class="s"><h2>The problem</h2><ul>
 <li>Vehicle imports suspended 2020 → reopened Feb 2025 under new gazette excise rates</li>
 <li>Used car prices are high and opaque: <b>is this asking price fair?</b></li>
 <li>The app gives: <b>fair price range</b> · <b>verdict</b> (Good deal / Fair / Overpriced / Suspiciously cheap)
-· <b>why</b> (SHAP) · <b>tax what-if</b></li></ul><div class="foot">2 / 8</div></div>
+· <b>why</b> (SHAP) · <b>tax what-if</b></li></ul><div class="foot">2 / 9</div></div>
 <div class="s"><h2>The dataset: collected for this project</h2><div class="row">
 <div class="kpi"><div class="big">5,539</div><div>cars after cleaning</div></div>
 <div class="kpi"><div class="big">13</div><div>car models</div></div>
@@ -28,7 +28,7 @@ H. N. C. Caldera (Helessage Navod Chamindu Caldera) · 235511M<br>App: https://m
 <li>riyasewana.com + ikman.lk, polite cached crawl, robots.txt respected</li>
 <li>8,518 listings → 6,073 clean → 534 duplicates removed</li>
 <li>Excise estimate from the 2025 gazettes for 87 % of cars · facts only, published with a
-data card</li></ul><div class="foot">3 / 8</div></div>
+data card</li></ul><div class="foot">3 / 9</div></div>
 <div class="s"><h2>Method</h2><ul>
 <li>Target: log(price) → errors are relative</li>
 <li>Split 70/15/15 <b>grouped by duplicate car</b> → no copy in both train and test</li>
@@ -36,21 +36,26 @@ data card</li></ul><div class="foot">3 / 8</div></div>
 <li>Baselines: median lookup, linear regression, decision tree</li>
 <li>Complex: CatBoost, <b>LightGBM with monotonic constraints</b>, voting, stacking</li>
 <li>Optuna tuning, 5-fold grouped CV: LightGBM 60 trials, CatBoost
-40 trials</li></ul><div class="foot">4 / 8</div></div>
+40 trials</li></ul><div class="foot">4 / 9</div></div>
+<div class="s"><h2>12 model families, same grouped 5-fold CV</h2>
+<table><tr><th>Model</th><th>MAPE (± sd)</th><th>Median APE</th><th>MAE (LKR)</th><th>Time</th></tr>
+<tr class="hl"><td>Voting: CatBoost + LightGBM</td><td>7.20 % ± 0.40</td><td>4.62 %</td><td>409,508</td><td>384 s</td></tr><tr><td>Random forest</td><td>7.30 % ± 0.39</td><td>4.63 %</td><td>412,069</td><td>9 s</td></tr><tr><td>LightGBM (tuned)</td><td>7.34 % ± 0.37</td><td>4.70 %</td><td>417,326</td><td>64 s</td></tr><tr><td>CatBoost (tuned)</td><td>7.37 % ± 0.41</td><td>4.76 %</td><td>422,210</td><td>311 s</td></tr><tr><td>Gradient boosting (sklearn)</td><td>7.47 % ± 0.32</td><td>4.89 %</td><td>420,520</td><td>49 s</td></tr><tr><td>Median lookup (baseline)</td><td>8.04 % ± 0.27</td><td>4.70 %</td><td>452,031</td><td>0 s</td></tr><tr><td>Decision tree (baseline)</td><td>8.48 % ± 0.49</td><td>5.39 %</td><td>487,044</td><td>1 s</td></tr><tr><td>Linear regression (baseline)</td><td>8.54 % ± 0.29</td><td>6.02 %</td><td>512,413</td><td>1 s</td></tr></table>
+<p>Ensembles beat every baseline by 1-1.5 points; random forest is close and much faster.</p><div class="foot">5 / 9</div></div>
 <div class="s"><h2>Results (validation, 830 cars)</h2>
 <table><tr><th>Model</th><th>MAPE</th><th>MAE (LKR)</th></tr><tr><td>Median lookup (model, age)</td><td>7.9 %</td><td>421,697</td></tr><tr><td>Linear regression (log price)</td><td>8.7 %</td><td>473,406</td></tr><tr><td>Decision tree</td><td>8.5 %</td><td>458,784</td></tr><tr><td>CatBoost (tuned)</td><td>7.2 %</td><td>385,023</td></tr><tr><td>LightGBM (tuned, monotonic)</td><td>7.2 %</td><td>376,162</td></tr><tr><td>Voting (CatBoost + LightGBM)</td><td>7.1 %</td><td>371,212</td></tr><tr class="hl"><td>Stacking (ridge meta-model)</td><td>7.1 %</td><td>370,861</td></tr></table>
 <p><b>Test, scored once (Stacking (ridge meta-model)):</b> MAPE 9.7 % · median error
 4.5 % · R² (log) 0.929<br>
 <b>80 % price range:</b> covers 79.7 % of test cars · <b>tax feature:</b> CV log-RMSE
-0.1095 → 0.1097 (small gain)</p><div class="foot">5 / 8</div></div>
+0.1095 → 0.1097
+(no gain)</p><div class="foot">6 / 9</div></div>
 <div class="s"><h2>Why this price? (SHAP)</h2><div class="row">
 <img src="figures/shap_bar.png" style="width:48%"><img src="figures/shap_waterfall_typical.png" style="width:48%">
-</div><div class="foot">6 / 8</div></div>
+</div><div class="foot">7 / 9</div></div>
 <div class="s"><h2>Live demo</h2><p class="big" style="font-size:22pt">https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app</p><ol>
 <li>Enter a car: model, year, mileage, asking price</li><li>Fair range + verdict</li>
-<li>Why this price: SHAP explanation</li><li>Tax what-if: move the excise slider</li></ol><div class="foot">7 / 8</div></div>
+<li>Why this price: SHAP explanation</li><li>Tax what-if: move the excise slider</li></ol><div class="foot">8 / 9</div></div>
 <div class="s"><h2>Limitations and next steps</h2><ul>
 <li>Asking prices, not sale prices · seller claims unverified</li>
 <li>One snapshot; 13 models; tax what-if is an association, not causal</li>
 <li>Next: more models and EVs, weekly re-scrape and market monitor, photo-based condition</li></ul>
-<p style="font-size:11pt">Repo: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price<br>Dataset: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed<br>App: https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app</p><div class="foot">8 / 8</div></div></body></html>
+<p style="font-size:11pt">Repo: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price<br>Dataset: https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed<br>App: https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app</p><div class="foot">9 / 9</div></div></body></html>

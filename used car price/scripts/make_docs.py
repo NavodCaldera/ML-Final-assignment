@@ -52,6 +52,7 @@ def load():
         "a": j(MODELS / "ablation.json"),
         "s": j(REPORTS / "cleaning_summary.json"),
         "shap": j(MODELS / "shap_summary.json"),
+        "cmp": j(MODELS / "model_comparison.json"),
         "df": pd.read_csv(ROOT / "data/processed/used_cars_lk.csv"),
     }
 
@@ -124,6 +125,28 @@ figure img { max-width: 100%; max-height: 82mm; }
 figcaption { font-size: 9pt; color: #555; } .two { display: flex; gap: 8px; } .two figure { flex: 1; }
 code { font-size: 9pt; background: #f3f5f9; padding: 0 3px; }
 """
+
+
+def comparison_rows(cmp, top=None):
+    rows = cmp["overall"][:top] if top else cmp["overall"]
+    best = rows[0]["model"]
+    return "".join(
+        f"<tr{' class=\"hl\"' if r['model'] == best else ''}><td>{html.escape(r['model'])}</td>"
+        f"<td>{r['MAPE_%']:.2f} % ± {r['fold_sd_%']:.2f}</td><td>{r['median_APE_%']:.2f} %</td>"
+        f"<td>{r['MAE_Rs']:,.0f}</td><td>{r['seconds']:.0f} s</td></tr>"
+        for r in rows
+    )
+
+
+def focus_table(cmp, cars=("Wagon R", "Alto", "Vitz")):
+    per = pd.DataFrame(cmp["focus_cars"])
+    order = [r["model"] for r in cmp["overall"]]
+    t = per.pivot(index="model", columns="car", values="MAPE_%").loc[order, list(cars)]
+    head = "<tr><th>Model</th>" + "".join(f"<th>{c}</th>" for c in cars) + "</tr>"
+    body = "".join(
+        f"<tr><td>{html.escape(m)}</td>" + "".join(f"<td>{v:.1f} %</td>" for v in t.loc[m]) + "</tr>" for m in order
+    )
+    return head + body
 
 
 def report_html(d):
@@ -253,6 +276,22 @@ voting ensemble and a stacking ensemble of the two. Boosted trees were chosen be
 on age and mileage, the data has high-cardinality categorical columns (model, town) that CatBoost and LightGBM
 handle natively, and missing values need no imputation. LightGBM uses <b>monotonic constraints</b> so the
 predicted price can never rise with age or mileage, which keeps the app's answers sensible.</p>
+<h3>Comparing model families</h3>
+<p>Before tuning, twelve model families were compared on the same grouped 5-fold split of the training rows
+(out-of-fold predictions; validation and test untouched; notebook <code>02_explore_and_preprocess.ipynb</code>).
+CatBoost and LightGBM use their tuned settings; the others use standard settings with one-hot encoding, and scaling
+for the linear, SVR and kNN models.</p>
+<table><tr><th>Model</th><th>MAPE (± fold sd)</th><th>Median APE</th><th>MAE (LKR)</th><th>Time</th></tr>
+{comparison_rows(d['cmp'])}</table>
+<p>The boosted ensembles and the random forest beat every baseline by about one to one and a half points of MAPE,
+with fold-to-fold spread well below that gap. Random forest comes close to the ensembles at a fraction of the
+training time; the gradient-boosted models were kept because they handle missing values and categorical columns
+natively and allow monotonic constraints. Distance-based models (kNN, SVR) do worst on this mix of categorical and
+numeric columns.</p>
+<figure><img src="{FIG}/model_comparison_cv.png"><figcaption>MAPE per fold for each model family.</figcaption>
+</figure>
+<p>For the three most common small cars (out-of-fold MAPE):</p>
+<table>{focus_table(d['cmp'])}</table>
 <p><b>Tuning</b> used Optuna (TPE sampler) on the training rows only, with 5-fold GroupKFold on the duplicate group
 and pooled RMSE of log price as the objective:</p>
 <table><tr><th>Model</th><th>Trials</th><th>Best CV RMSE (log)</th><th>Time</th><th>Search space</th></tr>
@@ -286,7 +325,7 @@ quantile regression on the validation set. Target coverage {pct(iv['target'], 0)
 width of {lkr(iv['mean_width_lkr'])}.</p>
 <h3>Does the tax feature help? (ablation, grouped CV on train)</h3>
 <table><tr><th>Features</th><th>MAE (LKR)</th><th>MAPE</th><th>RMSE (log)</th></tr>{ab_rows}</table>
-<p>{html.escape(a['note'])}. The gain is small: most of the excise information is already carried by model, engine
+<p>{html.escape(a['note'])}. Any difference is small: most of the excise information is already carried by model, engine
 capacity and fuel. A leakage check shows random CV would look better than grouped CV by
 {abs(lc['rmse_log_gap_random_minus_grouped']):.4f} log-RMSE, which is why every split is grouped.</p>
 <h3>Explanation (SHAP)</h3>
@@ -389,12 +428,17 @@ data card</li></ul></div>""",
 <li>Complex: CatBoost, <b>LightGBM with monotonic constraints</b>, voting, stacking</li>
 <li>Optuna tuning, 5-fold grouped CV: LightGBM {t['lightgbm']['n_trials']} trials, CatBoost
 {t['catboost']['n_trials']} trials</li></ul></div>""",
+        f"""<div class="s"><h2>12 model families, same grouped 5-fold CV</h2>
+<table><tr><th>Model</th><th>MAPE (± sd)</th><th>Median APE</th><th>MAE (LKR)</th><th>Time</th></tr>
+{comparison_rows(d['cmp'], top=8)}</table>
+<p>Ensembles beat every baseline by 1-1.5 points; random forest is close and much faster.</p></div>""",
         f"""<div class="s"><h2>Results (validation, {m['validation'][f['chosen']]['n']} cars)</h2>
 <table><tr><th>Model</th><th>MAPE</th><th>MAE (LKR)</th></tr>{''.join(rows)}</table>
 <p><b>Test, scored once ({NAMES[f['chosen']]}):</b> MAPE {pct(test['mape'])} · median error
 {pct(test['median_ape'])} · R² (log) {test['r2_log']:.3f}<br>
 <b>80 % price range:</b> covers {pct(iv['coverage'])} of test cars · <b>tax feature:</b> CV log-RMSE
-{a['tier1+2']['cv']['rmse_log']:.4f} → {a['tier1+2+3']['cv']['rmse_log']:.4f} (small gain)</p></div>""",
+{a['tier1+2']['cv']['rmse_log']:.4f} → {a['tier1+2+3']['cv']['rmse_log']:.4f}
+({'small gain' if a['tier1+2+3']['cv']['rmse_log'] < a['tier1+2']['cv']['rmse_log'] else 'no gain'})</p></div>""",
         f"""<div class="s"><h2>Why this price? (SHAP)</h2><div class="row">
 <img src="{FIG}/shap_bar.png" style="width:48%"><img src="{FIG}/shap_waterfall_typical.png" style="width:48%">
 </div></div>""",

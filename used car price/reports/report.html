@@ -75,6 +75,22 @@ voting ensemble and a stacking ensemble of the two. Boosted trees were chosen be
 on age and mileage, the data has high-cardinality categorical columns (model, town) that CatBoost and LightGBM
 handle natively, and missing values need no imputation. LightGBM uses <b>monotonic constraints</b> so the
 predicted price can never rise with age or mileage, which keeps the app's answers sensible.</p>
+<h3>Comparing model families</h3>
+<p>Before tuning, twelve model families were compared on the same grouped 5-fold split of the training rows
+(out-of-fold predictions; validation and test untouched; notebook <code>02_explore_and_preprocess.ipynb</code>).
+CatBoost and LightGBM use their tuned settings; the others use standard settings with one-hot encoding, and scaling
+for the linear, SVR and kNN models.</p>
+<table><tr><th>Model</th><th>MAPE (± fold sd)</th><th>Median APE</th><th>MAE (LKR)</th><th>Time</th></tr>
+<tr class="hl"><td>Voting: CatBoost + LightGBM</td><td>7.20 % ± 0.40</td><td>4.62 %</td><td>409,508</td><td>384 s</td></tr><tr><td>Random forest</td><td>7.30 % ± 0.39</td><td>4.63 %</td><td>412,069</td><td>9 s</td></tr><tr><td>LightGBM (tuned)</td><td>7.34 % ± 0.37</td><td>4.70 %</td><td>417,326</td><td>64 s</td></tr><tr><td>CatBoost (tuned)</td><td>7.37 % ± 0.41</td><td>4.76 %</td><td>422,210</td><td>311 s</td></tr><tr><td>Gradient boosting (sklearn)</td><td>7.47 % ± 0.32</td><td>4.89 %</td><td>420,520</td><td>49 s</td></tr><tr><td>Median lookup (baseline)</td><td>8.04 % ± 0.27</td><td>4.70 %</td><td>452,031</td><td>0 s</td></tr><tr><td>Decision tree (baseline)</td><td>8.48 % ± 0.49</td><td>5.39 %</td><td>487,044</td><td>1 s</td></tr><tr><td>Linear regression (baseline)</td><td>8.54 % ± 0.29</td><td>6.02 %</td><td>512,413</td><td>1 s</td></tr><tr><td>Ridge</td><td>8.56 % ± 0.31</td><td>5.99 %</td><td>511,624</td><td>1 s</td></tr><tr><td>Lasso</td><td>8.63 % ± 0.31</td><td>6.18 %</td><td>515,778</td><td>1 s</td></tr><tr><td>SVR (RBF)</td><td>8.80 % ± 0.32</td><td>6.04 %</td><td>518,126</td><td>7 s</td></tr><tr><td>kNN (k=7)</td><td>12.36 % ± 0.30</td><td>8.40 %</td><td>768,643</td><td>1 s</td></tr></table>
+<p>The boosted ensembles and the random forest beat every baseline by about one to one and a half points of MAPE,
+with fold-to-fold spread well below that gap. Random forest comes close to the ensembles at a fraction of the
+training time; the gradient-boosted models were kept because they handle missing values and categorical columns
+natively and allow monotonic constraints. Distance-based models (kNN, SVR) do worst on this mix of categorical and
+numeric columns.</p>
+<figure><img src="figures/model_comparison_cv.png"><figcaption>MAPE per fold for each model family.</figcaption>
+</figure>
+<p>For the three most common small cars (out-of-fold MAPE):</p>
+<table><tr><th>Model</th><th>Wagon R</th><th>Alto</th><th>Vitz</th></tr><tr><td>Voting: CatBoost + LightGBM</td><td>4.9 %</td><td>4.7 %</td><td>4.0 %</td></tr><tr><td>Random forest</td><td>5.0 %</td><td>5.2 %</td><td>3.9 %</td></tr><tr><td>LightGBM (tuned)</td><td>4.9 %</td><td>5.0 %</td><td>4.2 %</td></tr><tr><td>CatBoost (tuned)</td><td>5.1 %</td><td>4.9 %</td><td>4.0 %</td></tr><tr><td>Gradient boosting (sklearn)</td><td>5.1 %</td><td>5.7 %</td><td>4.2 %</td></tr><tr><td>Median lookup (baseline)</td><td>5.1 %</td><td>7.1 %</td><td>4.7 %</td></tr><tr><td>Decision tree (baseline)</td><td>5.5 %</td><td>7.0 %</td><td>6.7 %</td></tr><tr><td>Linear regression (baseline)</td><td>6.9 %</td><td>6.4 %</td><td>5.8 %</td></tr><tr><td>Ridge</td><td>7.2 %</td><td>6.5 %</td><td>6.3 %</td></tr><tr><td>Lasso</td><td>7.4 %</td><td>6.6 %</td><td>6.5 %</td></tr><tr><td>SVR (RBF)</td><td>6.1 %</td><td>5.9 %</td><td>5.0 %</td></tr><tr><td>kNN (k=7)</td><td>7.4 %</td><td>9.2 %</td><td>8.2 %</td></tr></table>
 <p><b>Tuning</b> used Optuna (TPE sampler) on the training rows only, with 5-fold GroupKFold on the duplicate group
 and pooled RMSE of log price as the objective:</p>
 <table><tr><th>Model</th><th>Trials</th><th>Best CV RMSE (log)</th><th>Time</th><th>Search space</th></tr>
@@ -119,7 +135,7 @@ width of Rs. 2,024,733.</p>
 <table><tr><th>Features</th><th>MAE (LKR)</th><th>MAPE</th><th>RMSE (log)</th></tr><tr><td>tier1</td><td>417,830</td><td>7.4 %</td><td>0.1103</td></tr>
 <tr><td>tier1+2</td><td>416,100</td><td>7.3 %</td><td>0.1095</td></tr>
 <tr><td>tier1+2+3</td><td>417,326</td><td>7.3 %</td><td>0.1097</td></tr></table>
-<p>Tier 3 note: adding excise_estimate_lkr changes CV log-RMSE from 0.1095 to 0.1097 (not better).. The gain is small: most of the excise information is already carried by model, engine
+<p>Tier 3 note: adding excise_estimate_lkr changes CV log-RMSE from 0.1095 to 0.1097 (not better).. Any difference is small: most of the excise information is already carried by model, engine
 capacity and fuel. A leakage check shows random CV would look better than grouped CV by
 0.0046 log-RMSE, which is why every split is grouped.</p>
 <h3>Explanation (SHAP)</h3>
