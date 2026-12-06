@@ -138,7 +138,9 @@ margin-top: 18px; color: #2b5797; } h3 { font-size: 11pt; margin-bottom: 4px; }
 table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.5pt; page-break-inside: avoid; }
 th, td { border: 1px solid #c8cfdb; padding: 3px 6px; text-align: left; } th { background: #eef2f8; }
 tr.hl td { background: #fff6d6; font-weight: 600; }
-.links td:first-child { width: 22%; font-weight: 600; } .sub { color: #555; margin: 0 0 10px; }
+.links td:first-child { width: 22%; font-weight: 600; }
+.links td.url { white-space: nowrap; font-size: 8.6pt; } .links a { color: #2b5797; }
+.sub { color: #555; margin: 0 0 10px; }
 figure { margin: 8px 0; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 100%; max-height: 72mm; }
 h2, h3 { page-break-after: avoid; }
@@ -277,9 +279,9 @@ the ads do not show, and are not what most buyers compare (DECISIONS D58).</li>"
 <p class="sub">A tax-aware fair-value and deal checker for Sri Lanka's used car market<br>
 CM3720 Machine Learning · Individual assignment · {AUTHOR}</p>
 <table class="links">
-<tr><td>Deployed application</td><td>{APP_URL}</td></tr>
-<tr><td>Published dataset</td><td>{DATA_URL}</td></tr>
-<tr><td>GitHub repository</td><td>{REPO_URL}</td></tr></table>
+<tr><td>Deployed application</td><td class="url"><a href="{APP_URL}">{APP_URL}</a></td></tr>
+<tr><td>Published dataset</td><td class="url"><a href="{DATA_URL}">{DATA_URL}</a></td></tr>
+<tr><td>GitHub repository</td><td class="url"><a href="{REPO_URL}">{REPO_URL}</a></td></tr></table>
 <div class="abstract"><b>Abstract.</b> Used car prices in Sri Lanka are hard to judge after imports reopened in
 February 2025. This project collected {f['rows']:,} used-car listings ({f['n_models']} models, made 2000 or later)
 from riyasewana.com and ikman.lk, added an import-excise estimate from the 2025 gazettes, and trained baselines and
