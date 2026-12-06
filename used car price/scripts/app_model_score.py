@@ -1,8 +1,8 @@
 """Score the model the app actually shows (the q50 of models/quantile_models.joblib) on the test set.
 
-Report-only (DECISIONS D65): the app's median comes from the monotonic LightGBM q50, trained on train only, while the
-headline test score in metrics.json belongs to the model chosen on validation. This adds the app model's own test
-metrics as metrics.json["app_model"]["test"]; nothing is chosen or changed from it.
+Report-only (DECISIONS D65, D66): the app's central price is the chosen CatBoost, but predict_range sorts
+q10 <= q50 <= q90, so for a few cars the value shown is a range end. This scores exactly what the app shows and
+adds those test metrics as metrics.json["app_model"]["test"]; nothing is chosen or changed from it.
 
 Run from the project folder (after src.models.intervals):  python scripts/app_model_score.py
 """
@@ -32,7 +32,7 @@ def main() -> None:
     metrics = json.loads(path.read_text(encoding="utf-8"))
     metrics["app_model"] = {
         "test": price_metrics(np.asarray(y, float), np.log(q50)),
-        "model": "monotonic LightGBM q50 (quantile_models.joblib), trained on train only",
+        "model": "q50 as shown by the app (quantile_models.joblib, after sorting q10 <= q50 <= q90)",
     }
     path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     t = metrics["app_model"]["test"]

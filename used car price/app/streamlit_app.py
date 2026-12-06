@@ -69,13 +69,15 @@ def render_about(art: dict) -> None:
     st.subheader("About this app")
     st.markdown(
         "The app estimates a **fair price range** for a used car in Sri Lanka from listings on "
-        "[riyasewana.com](https://riyasewana.com), and compares the asking price with it. The range is the 10th to "
-        "90th percentile of what similar cars are listed for (LightGBM quantile models, widened by a conformal "
-        "offset from validation data); the middle value is the median."
+        "[riyasewana.com](https://riyasewana.com) and [ikman.lk](https://ikman.lk), and compares the asking price "
+        "with it. The middle value comes from the tuned CatBoost model chosen on validation. The range is the 10th "
+        "to 90th percentile of what similar cars are listed for (CatBoost quantile models, widened by a conformal "
+        "offset from validation data)."
     )
     st.markdown(
-        "**Data source and publishing.** Listing data comes from riyasewana.com (credited as the source). Only "
-        "structured facts are kept and published (make, model, year, mileage, engine, fuel, gearbox, town, price "
+        "**Data source and publishing.** Listing data comes from riyasewana.com and ikman.lk (credited as the "
+        "sources). Only structured facts are kept and published (make, model, year, mileage, engine, fuel, gearbox, "
+        "town, price "
         "and a hashed listing ID): no titles, descriptions, photos or seller details. If you own content on the "
         "site and want it removed from the dataset, open an issue on the GitHub repository and it will be taken down."
     )
@@ -183,7 +185,7 @@ with tab_worth:
         st.warning(warning)
     c1, c2, c3 = st.columns(3)
     c1.metric("Low end (10th percentile)", rs(q10))
-    c2.metric("Typical price (median)", rs(q50))
+    c2.metric("Typical price", rs(q50))
     c3.metric("High end (90th percentile)", rs(q90))
 
     points = [{"what": "Fair range", "low": q10, "high": q90}]
@@ -193,7 +195,7 @@ with tab_worth:
         .encode(x=alt.X("low:Q", title="Price (LKR)", axis=alt.Axis(format=",.0f")), x2="high:Q")
     )
     marks = pd.DataFrame(
-        [{"label": "Median", "price": q50, "color": BLUE}]
+        [{"label": "Typical", "price": q50, "color": BLUE}]
         + ([{"label": "Asking price", "price": float(asking), "color": ORANGE}] if asking else [])
     )
     ticks = (
@@ -234,7 +236,7 @@ with tab_why:
     expl = get_explanation(models_dir, X)
     st.markdown("\n".join(f"- {line}" for line in utils.explain_in_words(expl, top=5, prediction_lkr=q50)))
     st.caption(
-        f"SHAP values of the median model. Each amount is how much the median price ({rs(q50)}) would change if "
+        f"SHAP values of the CatBoost model. Each amount is how much the typical price ({rs(q50)}) would change if "
         "that factor alone were taken away, compared with an average car in the data. Effects multiply, so the "
         "amounts do not add up exactly."
     )
@@ -245,7 +247,7 @@ with tab_why:
         alt.Chart(top[["factor", "effect_lkr"]])
         .mark_bar()
         .encode(
-            x=alt.X("effect_lkr:Q", title="Effect on the median price (LKR)", axis=alt.Axis(format=",.0f")),
+            x=alt.X("effect_lkr:Q", title="Effect on the typical price (LKR)", axis=alt.Axis(format=",.0f")),
             y=alt.Y("factor:N", sort=None, title=None),
             color=alt.condition("datum.effect_lkr >= 0", alt.value(GREEN), alt.value(RED)),
             tooltip=["factor", alt.Tooltip("effect_lkr:Q", format=",.0f")],
@@ -274,7 +276,7 @@ with tab_tax:
         c1, c2 = st.columns(2)
         c1.metric("Excise for this kind of car", rs(now["excise_estimate_lkr"]),
                   f"{now['excise_estimate_lkr'] - base['excise_estimate_lkr']:+,.0f}", delta_color="off")  # fmt: skip
-        c2.metric("Typical price (median)", rs(now["q50"]), f"{now['q50'] - base['q50']:+,.0f}")
+        c2.metric("Typical price", rs(now["q50"]), f"{now['q50'] - base['q50']:+,.0f}")
         st.caption(f"Range at this rate: {rs(now['q10'])} to {rs(now['q90'])}.")
         plot = curve.assign(change=(curve["factor"] - 1) * 100)
         band = alt.Chart(plot).mark_area(opacity=0.25, color=BLUE).encode(

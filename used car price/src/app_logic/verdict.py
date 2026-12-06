@@ -50,10 +50,10 @@ def verdict(asking: float, q10: float, q50: float, q90: float, cheap_factor: flo
         )
     if asking <= q90:
         if asking == q50:
-            where = "right at the typical (median) price"
+            where = "right at the typical price"
         else:
             side = "below" if asking < q50 else "above"
-            where = f"{_rs(abs(asking - q50))} {side} the typical (median) price for a car like this"
+            where = f"{_rs(abs(asking - q50))} {side} the typical price for a car like this"
         return Verdict("Fair", f"The asking price is inside the fair range, {where}.")
     return Verdict(
         "Overpriced",

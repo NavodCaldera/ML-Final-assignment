@@ -144,11 +144,9 @@ def out_of_range(row: pd.DataFrame, train_stats: dict) -> list[str]:
 # ----------------------------------------------------------------------------------------------------------------
 def shap_values_for(pipe, X: pd.DataFrame) -> pd.DataFrame:
     """SHAP values (log-price space) of a pipeline's tree model, one column per transformed feature."""
-    import shap  # heavy import, only needed for the "Why this price" tab
+    from src.explain.shap_analysis import shap_values_for as tree_shap  # TreeSHAP for CatBoost or LightGBM
 
-    Xt = pipe.named_steps["prep"].transform(X)
-    values = shap.TreeExplainer(pipe.named_steps["model"]).shap_values(Xt)
-    return pd.DataFrame(values, columns=list(Xt.columns), index=X.index)
+    return tree_shap(pipe, X)
 
 
 def explanation_frame(pipe, X_row: pd.DataFrame) -> pd.DataFrame:
