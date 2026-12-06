@@ -68,3 +68,23 @@ def test_quantile_pipelines_follow_artifact_contract():
     raw.loc[raw.index[0], "model"] = "Prius"  # unseen category is allowed
     out = predict_range(models, raw)
     assert (out["q10"] <= out["q90"]).all() and (out > 1e5).all().all()
+
+
+def test_catboost_family_uses_given_q50_and_quantile_loss():
+    from src.models.intervals import fit_quantile_models
+
+    rng = np.random.default_rng(1)
+    n = 150
+    X = pd.DataFrame({
+        "model": rng.choice(["Vitz", "Aqua"], n),
+        "age": rng.integers(1, 15, n).astype(float),
+        "mileage_km": rng.uniform(1e4, 2e5, n),
+    })
+    y = pd.Series(16 - 0.05 * X["age"] + rng.normal(0, 0.1, n))
+    central = _Const(np.log(5e6))
+    models = fit_quantile_models({"iterations": 30, "depth": 3}, X, y, family="catboost", q50=central)
+    assert models["q50"] is central
+    assert models["q10"].named_steps["model"].get_params()["loss_function"] == "Quantile:alpha=0.1"
+    assert models["q90"].named_steps["model"].get_params()["loss_function"] == "Quantile:alpha=0.9"
+    out = predict_range({**models, "cqr_offset": 0.0}, X.head(3))
+    assert (out["q10"] <= out["q50"]).all() and (out["q50"] <= out["q90"]).all()

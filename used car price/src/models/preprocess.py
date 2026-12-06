@@ -124,7 +124,7 @@ def monotone_vector(feature_names: list[str]) -> list[int]:
 def make_model(name: str, params: dict, feature_names: list[str], n_jobs: int = 4) -> Pipeline:
     """Pipeline(prep -> model) taking the raw feature frame (columns = feature_names) and predicting log price.
 
-    name: "catboost", "lightgbm" (L2 loss) or "lightgbm_quantile" (params must hold "alpha").
+    name: "catboost", "lightgbm" (L2 loss), "lightgbm_quantile" or "catboost_quantile" (params must hold "alpha").
     """
     cats = [f for f in feature_names if f in CAT_FEATURES]
     if name == "lightgbm":
@@ -145,6 +145,14 @@ def make_model(name: str, params: dict, feature_names: list[str], n_jobs: int = 
         est = SklearnCatBoostRegressor(**params, loss_function="RMSE", cat_features=cats, boosting_type="Plain",
                                        one_hot_max_size=10, max_ctr_complexity=2, random_seed=RANDOM_STATE,
                                        verbose=0, allow_writing_files=False, thread_count=n_jobs)  # fmt: skip
+        return Pipeline([("prep", CarPreprocessor(cat_features=cats, output="string")), ("model", est)])
+    if name == "catboost_quantile":
+        # Same settings as "catboost", quantile loss at level params["alpha"] (the q10 / q90 ends of the price range).
+        q = {k: v for k, v in params.items() if k != "alpha"}
+        est = SklearnCatBoostRegressor(**q, loss_function=f"Quantile:alpha={params['alpha']}", cat_features=cats,
+                                       boosting_type="Plain", one_hot_max_size=10, max_ctr_complexity=2,
+                                       random_seed=RANDOM_STATE, verbose=0, allow_writing_files=False,
+                                       thread_count=n_jobs)  # fmt: skip
         return Pipeline([("prep", CarPreprocessor(cat_features=cats, output="string")), ("model", est)])
     raise ValueError(f"unknown model {name!r}")
 

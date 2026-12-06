@@ -253,8 +253,9 @@ def render_card(
             f"**Scope (DECISIONS D58):** only cars made in {MIN_YOM} or later are kept: "
             f"{_num(summary['scope']['removed'])} older cars were removed from "
             f"{_num(summary['scope']['rows_before'])}, "
-            f"leaving {_num(summary.get('final_rows'))}. Older cars (mostly 1980s-90s Corollas and Lancers) are priced "
-            "mainly on condition, which the ads do not show.",
+            f"then {_num(summary.get('removed_by_reason', {}).get('yom_after_production_end', 0))} cars dated after "
+            f"their model's production ended were dropped (D59), leaving {_num(summary.get('final_rows'))}. Older cars "
+            "(mostly 1980s-90s Corollas and Lancers) are priced mainly on condition, which the ads do not show.",
         ] if summary.get("scope") else []),
         "",
         "## Limitations",

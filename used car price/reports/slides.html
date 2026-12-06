@@ -45,7 +45,7 @@ data card</li></ul><div class="foot">3 / 9</div></div>
 <table><tr><th>Model</th><th>MAPE</th><th>MAE (LKR)</th></tr><tr><td>Median lookup (model, age)</td><td>6.4 %</td><td>522,906</td></tr><tr><td>Linear regression (log price)</td><td>6.9 %</td><td>533,104</td></tr><tr><td>Decision tree</td><td>5.8 %</td><td>451,140</td></tr><tr class="hl"><td>CatBoost (tuned)</td><td>5.4 %</td><td>419,545</td></tr><tr><td>LightGBM (tuned, monotonic)</td><td>5.6 %</td><td>433,061</td></tr><tr><td>Voting (CatBoost + LightGBM)</td><td>5.4 %</td><td>420,938</td></tr><tr><td>Stacking (ridge meta-model)</td><td>5.4 %</td><td>420,446</td></tr></table>
 <p><b>Test, scored once (CatBoost (tuned)):</b> MAPE 5.1 % · median error
 3.6 % · R² (log) 0.957<br>
-<b>80 % price range:</b> covers 82.4 % of test cars · <b>tax feature:</b> CV log-RMSE
+<b>80 % price range:</b> covers 81.9 % of test cars · <b>tax feature:</b> CV log-RMSE
 0.0731 → 0.0727
 (small gain)</p><div class="foot">6 / 9</div></div>
 <div class="s"><h2>Why this price? (SHAP)</h2><div class="row">

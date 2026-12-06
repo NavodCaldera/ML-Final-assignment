@@ -67,9 +67,9 @@ Test error by price_band:
 ## Price range (LightGBM q10 / q90 quantile models + monotonic q50, CQR on validation)
 
 - target coverage: 80.0 %
-- test coverage after CQR: 82.4 % (before CQR: 74.5 %)
-- mean range width on test: Rs. 1,319,262
-- CQR offset (log space): 0.010
+- test coverage after CQR: 81.9 % (before CQR: 72.9 %)
+- mean range width on test: Rs. 1,386,275
+- CQR offset (log space): 0.016
 
 ## Ablation (same tuned LightGBM, GroupKFold(5) CV on train)
 

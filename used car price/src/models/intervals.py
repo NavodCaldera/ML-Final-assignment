@@ -1,8 +1,12 @@
-"""Price ranges: LightGBM q10 / q50 / q90 models widened by a CQR offset (PLAN section 8).
+"""Price ranges: q10 / q50 / q90 models widened by a CQR offset (PLAN section 8).
+
+Since D66 the app follows the model chosen on validation: when that is CatBoost, q50 is the chosen CatBoost
+(models/final_model.joblib, refitted on train + validation) and q10 / q90 are CatBoost quantile models with the
+tuned CatBoost settings, fitted on train. Otherwise the LightGBM family below is used.
 
 Artifact contract (models/quantile_models.joblib), shared with the app:
     {"q10": model, "q50": model, "q90": model, "cqr_offset": float, "cqr_offsets": {model name: float}}
-Each model is a Pipeline(prep -> LGBMRegressor) that takes the raw feature frame (columns from
+Each model is a Pipeline(prep -> CatBoost or LightGBM regressor) that takes the raw feature frame (columns from
 models/feature_list.json; categoricals as strings, unknown numbers as NaN) and predicts log price. q10 / q90 use the
 quantile objective; q50 is the monotonic LightGBM (see fit_quantile_models). cqr_offset is in log space: q10 moves
 down by it and q90 up by it. cqr_offsets (optional, D53) holds one offset per car model ("Mondrian" CQR), so a
@@ -56,23 +60,25 @@ def cqr_offset(y_cal, lo, hi, alpha: float = ALPHA) -> float:
     return float(scores[k - 1])
 
 
-def fit_quantile_models(params: dict, X: pd.DataFrame, y) -> dict:
-    """{"q10", "q50", "q90"}: LightGBM pipelines (raw features in, log price out), tuned LightGBM settings.
+def fit_quantile_models(params: dict, X: pd.DataFrame, y, family: str = "lightgbm", q50=None) -> dict:
+    """{"q10", "q50", "q90"}: pipelines (raw features in, log price out).
 
-    q10 / q90: objective="quantile" (alpha 0.1 / 0.9). LightGBM does not allow monotone constraints with the
-    quantile objective, so these two are unconstrained.
-    q50: the monotonic LightGBM (L2 loss on log price; +1 excise / yom, -1 mileage / age, D7). In log space the
-    conditional mean and median nearly coincide, and the central estimate that drives the verdict and the tax
-    what-if keeps the monotone guarantee. predict_range sorts the three, so they never cross.
+    family="catboost" (D66): q10 / q90 are CatBoost models with the quantile loss (alpha 0.1 / 0.9) and the tuned
+    CatBoost settings; q50 is the given fitted model (the chosen CatBoost), or a CatBoost on L2 loss fitted here.
+    family="lightgbm": q10 / q90 use LightGBM's quantile objective. LightGBM does not allow monotone constraints with
+    the quantile objective, so these two are unconstrained; q50 is the monotonic LightGBM (L2 loss on log price;
+    +1 excise / yom, -1 mileage / age, D7).
+    predict_range sorts the three, so they never cross.
     """
     from src.models.preprocess import make_model
 
-    base = {k: v for k, v in params.items() if k not in ("objective", "alpha")}
+    base = {k: v for k, v in params.items() if k not in ("objective", "alpha", "loss_function")}
     feats = list(X.columns)
+    quantile, point = ("catboost_quantile", "catboost") if family == "catboost" else ("lightgbm_quantile", "lightgbm")
     return {
-        "q10": make_model("lightgbm_quantile", {**base, "alpha": QUANTILES["q10"]}, feats).fit(X, y),
-        "q50": make_model("lightgbm", base, feats).fit(X, y),
-        "q90": make_model("lightgbm_quantile", {**base, "alpha": QUANTILES["q90"]}, feats).fit(X, y),
+        "q10": make_model(quantile, {**base, "alpha": QUANTILES["q10"]}, feats).fit(X, y),
+        "q50": q50 if q50 is not None else make_model(point, base, feats).fit(X, y),
+        "q90": make_model(quantile, {**base, "alpha": QUANTILES["q90"]}, feats).fit(X, y),
     }
 
 
@@ -103,7 +109,12 @@ def main() -> dict:
     X_val, y_val, _ = load_split("validation", features=feats, data=data)
     X_te, y_te, _ = load_split("test", features=feats, data=data)
 
-    models = fit_quantile_models(tuned_params("lightgbm"), X_tr, y_tr)
+    chosen = (read_json(MODELS_DIR / "metrics.json") or {}).get("chosen")
+    family = "catboost" if chosen == "catboost" else "lightgbm"
+    final = MODELS_DIR / "final_model.joblib"
+    q50 = joblib.load(final) if family == "catboost" and final.exists() else None
+    models = fit_quantile_models(tuned_params(family), X_tr, y_tr, family=family, q50=q50)
+    models["family"] = family
     lo = models["q10"].predict(X_val)
     hi = models["q90"].predict(X_val)
     lo, hi = np.minimum(lo, hi), np.maximum(lo, hi)
@@ -132,9 +143,14 @@ def main() -> dict:
         "coverage_global_offset": global_only["coverage"],
         "mean_width_lkr_global_offset": global_only["mean_width_lkr"],
         "per_model": per_model,
-        "method": "q10 / q90: LightGBM quantile objective (alpha 0.1 / 0.9, unconstrained: LightGBM forbids "
-                  "monotone constraints with it); q50: monotonic LightGBM (L2 on log price); tuned LightGBM "
-                  "settings; fitted on train; CQR offset per car model (Mondrian, D53; global offset for models with < "
+        "family": family,
+        "method": (("q10 / q90: CatBoost quantile loss (alpha 0.1 / 0.9), tuned CatBoost settings, fitted on train; "
+                    "q50: the chosen CatBoost (final_model.joblib, train + validation, D66); ")
+                   if family == "catboost" else
+                   ("q10 / q90: LightGBM quantile objective (alpha 0.1 / 0.9, unconstrained: LightGBM forbids "
+                    "monotone constraints with it); q50: monotonic LightGBM (L2 on log price); tuned LightGBM "
+                    "settings; fitted on train; "))
+                  + "CQR offset per car model (Mondrian, D53; global offset for models with < "
                   f"{MIN_CALIBRATION} validation cars) from validation; coverage on test",
     }  # fmt: skip
     joblib.dump(models, MODELS_DIR / "quantile_models.joblib")

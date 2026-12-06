@@ -1,0 +1,80 @@
+{
+  "bootstrap_test_ci": {
+    "mape": {
+      "value": 0.05051611616192699,
+      "low": 0.0465610046230353,
+      "high": 0.05462323622901103
+    },
+    "median_ape": {
+      "value": 0.036168281998149296,
+      "low": 0.03273908195171292,
+      "high": 0.03902022901226429
+    },
+    "mae_lkr": {
+      "value": 394074.784697036,
+      "low": 351299.61418769107,
+      "high": 449045.68607411435
+    },
+    "rmse_log": {
+      "value": 0.0785929842302981,
+      "low": 0.06626049901398084,
+      "high": 0.09070814688228131
+    },
+    "within_10pct": {
+      "value": 0.8841607565011821,
+      "low": 0.8628841607565012,
+      "high": 0.9066193853427896
+    }
+  },
+  "n_bootstrap": 2000,
+  "paired_t_tests_cv_folds": [
+    {
+      "a": "CatBoost (tuned)",
+      "b": "Random forest",
+      "mean_diff_pct_points": -0.06768764818402953,
+      "t": -1.3133694952278514,
+      "p": 0.25932844951844125,
+      "n_folds": 5
+    },
+    {
+      "a": "CatBoost (tuned)",
+      "b": "Voting: CatBoost + LightGBM",
+      "mean_diff_pct_points": 0.05234169383658393,
+      "t": 2.859014859056287,
+      "p": 0.0459751805918332,
+      "n_folds": 5
+    },
+    {
+      "a": "CatBoost (tuned)",
+      "b": "LightGBM (tuned)",
+      "mean_diff_pct_points": -0.07018133026355844,
+      "t": -2.1728622162518363,
+      "p": 0.09550376186915258,
+      "n_folds": 5
+    },
+    {
+      "a": "CatBoost (tuned)",
+      "b": "Median lookup (baseline)",
+      "mean_diff_pct_points": -0.6149454147808243,
+      "t": -13.358105930559894,
+      "p": 0.00018160081573653688,
+      "n_folds": 5
+    },
+    {
+      "a": "CatBoost (tuned)",
+      "b": "Decision tree (baseline)",
+      "mean_diff_pct_points": -0.7617148060764252,
+      "t": -22.890052250423107,
+      "p": 2.158034448099953e-05,
+      "n_folds": 5
+    },
+    {
+      "a": "CatBoost (tuned)",
+      "b": "Linear regression (baseline)",
+      "mean_diff_pct_points": -1.202277947869664,
+      "t": -17.720638746230307,
+      "p": 5.957574766308872e-05,
+      "n_folds": 5
+    }
+  ]
+}

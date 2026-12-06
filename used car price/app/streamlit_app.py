@@ -26,9 +26,10 @@ from src.config import MILEAGE_MAX, MIN_YOM, MODELS_DIR, SCRAPE_YEAR  # noqa: E4
 from src.models.intervals import predict_range  # noqa: E402
 
 LINKS = {
-    "GitHub repository": None,  # filled in after the repo is public
+    "GitHub repository": "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price",
     "Dataset (Kaggle)": None,  # filled in after upload
-    "Dataset (Hugging Face)": None,
+    "Dataset files and data card (GitHub)":
+        "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed",
 }
 LIMITATIONS = [
     "Prices are **asking prices**, not sale prices.",
@@ -38,7 +39,8 @@ LIMITATIONS = [
     "The tax what-if shows associations learned across cars, not a proven causal effect.",
     "A single scrape snapshot: no long time series, so the model must be retrained as the market moves.",
     "Paint and interior condition need photos, which are out of scope.",
-    "Only about 20 car models; motorbikes, three-wheelers and commercial vehicles are not covered.",
+    "Only 13 car models, made in 2000 or later; motorbikes, three-wheelers and commercial vehicles are not covered.",
+    "The newest imports (2021 onwards) have few training cars, so their ranges are less certain.",
 ]
 WHAT_IF_CAPTION = (
     "Scenario estimate: the model learns how prices relate to tax across cars. It is not a proven causal effect."
@@ -67,21 +69,26 @@ def render_about(art: dict) -> None:
     st.subheader("About this app")
     st.markdown(
         "The app estimates a **fair price range** for a used car in Sri Lanka from listings on "
-        "[riyasewana.com](https://riyasewana.com), and compares the asking price with it. The range is the 10th to "
-        "90th percentile of what similar cars are listed for (LightGBM quantile models, widened by a conformal "
-        "offset from validation data); the middle value is the median."
+        "[riyasewana.com](https://riyasewana.com) and [ikman.lk](https://ikman.lk), and compares the asking price "
+        "with it. The middle value comes from the tuned CatBoost model chosen on validation. The range is the 10th "
+        "to 90th percentile of what similar cars are listed for (CatBoost quantile models, widened by a conformal "
+        "offset from validation data)."
     )
     st.markdown(
-        "**Data source and publishing.** Listing data comes from riyasewana.com (credited as the source). Only "
-        "structured facts are kept and published (make, model, year, mileage, engine, fuel, gearbox, town, price "
+        "**Data source and publishing.** Listing data comes from riyasewana.com and ikman.lk (credited as the "
+        "sources). Only structured facts are kept and published (make, model, year, mileage, engine, fuel, gearbox, "
+        "town, price "
         "and a hashed listing ID): no titles, descriptions, photos or seller details. If you own content on the "
         "site and want it removed from the dataset, open an issue on the GitHub repository and it will be taken down."
     )
     metrics = art.get("metrics") or {}
     test, intervals = metrics.get("test"), metrics.get("intervals")
     if test or intervals:
-        st.markdown("**How accurate is it?** (held-out test cars, scored once)")
-        rows = {k: v for k, v in (test or {}).items() if isinstance(v, int | float)}
+        st.markdown("**How accurate is it?** (held-out test cars)")
+        app_test = (metrics.get("app_model") or {}).get("test") or {}
+        rows = {f"this app's model: {k}": v for k, v in app_test.items() if isinstance(v, int | float)}
+        rows |= {f"best model ({metrics.get('chosen', 'chosen')}): {k}": v
+                 for k, v in (test or {}).items() if isinstance(v, int | float)}
         rows |= {f"interval {k}": v for k, v in (intervals or {}).items() if isinstance(v, int | float)}
         st.dataframe(pd.DataFrame({"metric": list(rows), "value": list(rows.values())}), hide_index=True)
     st.markdown("**Limitations**\n" + "\n".join(f"- {item}" for item in LIMITATIONS))
@@ -178,7 +185,7 @@ with tab_worth:
         st.warning(warning)
     c1, c2, c3 = st.columns(3)
     c1.metric("Low end (10th percentile)", rs(q10))
-    c2.metric("Typical price (median)", rs(q50))
+    c2.metric("Typical price", rs(q50))
     c3.metric("High end (90th percentile)", rs(q90))
 
     points = [{"what": "Fair range", "low": q10, "high": q90}]
@@ -188,7 +195,7 @@ with tab_worth:
         .encode(x=alt.X("low:Q", title="Price (LKR)", axis=alt.Axis(format=",.0f")), x2="high:Q")
     )
     marks = pd.DataFrame(
-        [{"label": "Median", "price": q50, "color": BLUE}]
+        [{"label": "Typical", "price": q50, "color": BLUE}]
         + ([{"label": "Asking price", "price": float(asking), "color": ORANGE}] if asking else [])
     )
     ticks = (
@@ -229,7 +236,7 @@ with tab_why:
     expl = get_explanation(models_dir, X)
     st.markdown("\n".join(f"- {line}" for line in utils.explain_in_words(expl, top=5, prediction_lkr=q50)))
     st.caption(
-        f"SHAP values of the median model. Each amount is how much the median price ({rs(q50)}) would change if "
+        f"SHAP values of the CatBoost model. Each amount is how much the typical price ({rs(q50)}) would change if "
         "that factor alone were taken away, compared with an average car in the data. Effects multiply, so the "
         "amounts do not add up exactly."
     )
@@ -240,7 +247,7 @@ with tab_why:
         alt.Chart(top[["factor", "effect_lkr"]])
         .mark_bar()
         .encode(
-            x=alt.X("effect_lkr:Q", title="Effect on the median price (LKR)", axis=alt.Axis(format=",.0f")),
+            x=alt.X("effect_lkr:Q", title="Effect on the typical price (LKR)", axis=alt.Axis(format=",.0f")),
             y=alt.Y("factor:N", sort=None, title=None),
             color=alt.condition("datum.effect_lkr >= 0", alt.value(GREEN), alt.value(RED)),
             tooltip=["factor", alt.Tooltip("effect_lkr:Q", format=",.0f")],
@@ -269,7 +276,7 @@ with tab_tax:
         c1, c2 = st.columns(2)
         c1.metric("Excise for this kind of car", rs(now["excise_estimate_lkr"]),
                   f"{now['excise_estimate_lkr'] - base['excise_estimate_lkr']:+,.0f}", delta_color="off")  # fmt: skip
-        c2.metric("Typical price (median)", rs(now["q50"]), f"{now['q50'] - base['q50']:+,.0f}")
+        c2.metric("Typical price", rs(now["q50"]), f"{now['q50'] - base['q50']:+,.0f}")
         st.caption(f"Range at this rate: {rs(now['q10'])} to {rs(now['q90'])}.")
         plot = curve.assign(change=(curve["factor"] - 1) * 100)
         band = alt.Chart(plot).mark_area(opacity=0.25, color=BLUE).encode(
