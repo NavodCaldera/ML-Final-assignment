@@ -101,6 +101,7 @@ def facts(d):
         "per_model": s["rows_per_model"],
         "removed": s["removed_by_reason"],
         "excise_share": s["excise_available_share"],
+        "scope": s.get("scope"),
         "n_models": len(s["rows_per_model"]),
         "sources": df["source"].value_counts().to_dict() if "source" in df else {},
         "posted": f"{posted.min():%d %b %Y} to {posted.max():%d %b %Y}",
@@ -158,6 +159,11 @@ def report_html(d):
     per_model = ", ".join(f"{k.split('/')[1].title()} {v}" for k, v in f["per_model"].items())
     src = " and ".join(f"{k} {v:,}" for k, v in f["sources"].items())
     seg = m["test_segments"]["model"]
+    sc = f["scope"]
+    scope_li = (f"""
+<li><b>Scope:</b> only cars made in 2000 or later are kept ({sc['removed']:,} older cars removed from
+{sc['rows_before']:,}). Older cars, mostly 1980s-90s Corollas and Lancers, are priced mainly on condition, which
+the ads do not show, and are not what most buyers compare (DECISIONS D58).</li>""" if sc else "")
     worst = sorted(seg.items(), key=lambda kv: -kv[1]["mape"])[:3]
     worst_txt = ", ".join(f"{k} ({pct(v['mape'])}, n = {v['n']})" for k, v in worst)
     pb = m["test_segments"]["price_band"]
@@ -261,7 +267,7 @@ phone numbers, emails and links were scrubbed from the text before keyword flags
 Missing optional values are left blank (the tree models handle them), not used as a reason to drop a row.</li>
 <li><b>Duplicates:</b> the same car is often posted several times or on both sites. Listings were grouped by a
 fingerprint of their facts plus TF-IDF text similarity above 0.9; {f['dups']} duplicates were removed and the
-latest copy kept.</li>
+latest copy kept.</li>{scope_li}
 <li><b>Split:</b> 70 / 15 / 15 grouped by duplicate group within each model, so copies of one car never sit in both
 train and test: train {f['split']['train']:,}, validation {f['split']['validation']:,}, test
 {f['split']['test']:,}. All learned preprocessing (rare-town grouping, encoders) is fitted on train only.</li>
@@ -396,6 +402,7 @@ img { max-height: 92mm; max-width: 100%; }
 
 def slides_html(d):
     f, m, b = facts(d), d["m"], d["b"]
+    scope_step = f" → {f['scope']['removed']:,} pre-2000 cars out of scope" if f["scope"] else ""
     test, iv = f["test"], f["iv"]
     rows = []
     for k, v in {**b["validation"], **m["validation"]}.items():
@@ -417,7 +424,7 @@ for Sri Lanka's used car market</p><p style="font-size:12pt;margin-top:18mm">CM3
 <div class="kpi"><div class="big">{f['n_models']}</div><div>car models</div></div>
 <div class="kpi"><div class="big">{f['cols']}</div><div>columns</div></div></div><ul>
 <li>riyasewana.com + ikman.lk, polite cached crawl, robots.txt respected</li>
-<li>{f['parsed']:,} listings → {f['clean']:,} clean → {f['dups']} duplicates removed</li>
+<li>{f['parsed']:,} listings → {f['clean']:,} clean → {f['dups']} duplicates removed{scope_step}</li>
 <li>Excise estimate from the 2025 gazettes for {pct(f['excise_share'], 0)} of cars · facts only, published with a
 data card</li></ul></div>""",
         f"""<div class="s"><h2>Method</h2><ul>
