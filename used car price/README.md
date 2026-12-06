@@ -5,7 +5,7 @@ CM3720 Machine Learning: individual final assignment.
 
 | | |
 |---|---|
-| Live app | *link added after deployment* |
+| Live app | [https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app](https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app) |
 | Dataset (Kaggle / Hugging Face) | *link added after upload* |
 | Data card | [DATA_CARD.md](DATA_CARD.md) |
 | Repository | https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price |
