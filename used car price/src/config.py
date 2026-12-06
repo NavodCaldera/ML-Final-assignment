@@ -54,6 +54,10 @@ MODELS: list[tuple[str, str, str]] = [
     ("cars", "mitsubishi", "lancer"),  # D39
 ]
 
+# D54: still scraped, but left out of the dataset and the models: too few listings (88-161 each, about 20 per
+# test split) for a reliable price or a per-model check.
+EXCLUDED_MODELS = ["Mira", "Yaris", "Roomy", "Sunny", "Dayz"]
+
 # --- Cleaning bounds (PLAN section 7) ---
 PRICE_MIN = 500_000
 PRICE_MAX = 150_000_000
@@ -61,7 +65,7 @@ MILEAGE_MAX = 500_000
 
 # --- Features (PLAN section 6; the tiers drive the ablation study) ---
 TIER1 = [
-    "make", "model", "body_type", "fuel_type", "transmission", "condition", "town",
+    "make", "model", "generation", "body_type", "fuel_type", "transmission", "condition", "town",
     "age", "mileage_km", "km_per_year", "engine_cc",
 ]
 TIER2 = [
@@ -69,7 +73,7 @@ TIER2 = [
 ]
 TIER3 = ["excise_estimate_lkr"]
 
-CAT_FEATURES = ["make", "model", "body_type", "fuel_type", "transmission", "condition", "town"]
+CAT_FEATURES = ["make", "model", "generation", "body_type", "fuel_type", "transmission", "condition", "town"]
 NUM_FEATURES = ["age", "mileage_km", "km_per_year", "engine_cc", *TIER2, *TIER3]
 
 TARGET = "log_price"

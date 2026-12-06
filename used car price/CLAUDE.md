@@ -50,7 +50,7 @@ requirement), and a public GitHub repo with regular, clearly described commits.
    - If a site blocks the scraper, its robots.txt or terms forbid it, or it shows a CAPTCHA, **stop and report to the
      user**. Never bypass blocks, rotate IPs or solve CAPTCHAs.
    - After a rate-limit block (HTTP 429), the scraper may be restarted **only when the user approves it**, after a
-     cool-down of at least an hour, at a slower pace (at least 6 s between requests; lowered from 15 s by the user on 5-6 Dec 2026, D36-D38, D42-D44), with the same honest
+     cool-down of at least an hour, at a slower pace (at least 6 s between requests (briefly 5 s, D46, then back to 6 s); lowered from 15 s by the user on 5-6 Dec 2026, D36-D38, D42-D46), with the same honest
      User-Agent and IP. If it is blocked again, stop and report again. A CAPTCHA, or robots.txt / terms forbidding
      the crawl, still means stop for good.
 3. **No personal data** in anything committed or published: no seller names, phone numbers, emails, exact

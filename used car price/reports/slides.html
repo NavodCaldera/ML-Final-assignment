@@ -22,12 +22,12 @@ H. N. C. Caldera (Helessage Navod Chamindu Caldera) · 235511M<br>App: (deployme
 <li>The app gives: <b>fair price range</b> · <b>verdict</b> (Good deal / Fair / Overpriced / Suspiciously cheap)
 · <b>why</b> (SHAP) · <b>tax what-if</b></li></ul><div class="foot">2 / 8</div></div>
 <div class="s"><h2>The dataset: collected for this project</h2><div class="row">
-<div class="kpi"><div class="big">2,827</div><div>cars after cleaning</div></div>
+<div class="kpi"><div class="big">5,539</div><div>cars after cleaning</div></div>
 <div class="kpi"><div class="big">13</div><div>car models</div></div>
-<div class="kpi"><div class="big">30</div><div>columns</div></div></div><ul>
+<div class="kpi"><div class="big">32</div><div>columns</div></div></div><ul>
 <li>riyasewana.com + ikman.lk, polite cached crawl, robots.txt respected</li>
-<li>3,648 listings → 3,051 clean → 224 duplicates removed</li>
-<li>Excise estimate from the 2025 gazettes for 88 % of cars · facts only, published with a
+<li>8,518 listings → 6,073 clean → 534 duplicates removed</li>
+<li>Excise estimate from the 2025 gazettes for 87 % of cars · facts only, published with a
 data card</li></ul><div class="foot">3 / 8</div></div>
 <div class="s"><h2>Method</h2><ul>
 <li>Target: log(price) → errors are relative</li>
@@ -37,12 +37,12 @@ data card</li></ul><div class="foot">3 / 8</div></div>
 <li>Complex: CatBoost, <b>LightGBM with monotonic constraints</b>, voting, stacking</li>
 <li>Optuna tuning, 5-fold grouped CV: LightGBM 60 trials, CatBoost
 40 trials</li></ul><div class="foot">4 / 8</div></div>
-<div class="s"><h2>Results (validation, 425 cars)</h2>
-<table><tr><th>Model</th><th>MAPE</th><th>MAE (LKR)</th></tr><tr><td>Median lookup (model, age)</td><td>9.4 %</td><td>512,935</td></tr><tr><td>Linear regression (log price)</td><td>9.7 %</td><td>589,657</td></tr><tr><td>Decision tree</td><td>8.8 %</td><td>553,693</td></tr><tr><td>CatBoost (tuned)</td><td>7.4 %</td><td>441,951</td></tr><tr><td>LightGBM (tuned, monotonic)</td><td>7.5 %</td><td>453,990</td></tr><tr class="hl"><td>Voting (CatBoost + LightGBM)</td><td>7.3 %</td><td>436,642</td></tr><tr><td>Stacking (ridge meta-model)</td><td>7.3 %</td><td>435,631</td></tr></table>
-<p><b>Test, scored once (Voting (CatBoost + LightGBM)):</b> MAPE 6.7 % · median error
-4.1 % · R² (log) 0.969<br>
-<b>80 % price range:</b> covers 84.5 % of test cars · <b>tax feature:</b> CV log-RMSE
-0.1227 → 0.1208 (small gain)</p><div class="foot">5 / 8</div></div>
+<div class="s"><h2>Results (validation, 830 cars)</h2>
+<table><tr><th>Model</th><th>MAPE</th><th>MAE (LKR)</th></tr><tr><td>Median lookup (model, age)</td><td>7.9 %</td><td>421,697</td></tr><tr><td>Linear regression (log price)</td><td>8.7 %</td><td>473,406</td></tr><tr><td>Decision tree</td><td>8.5 %</td><td>458,784</td></tr><tr><td>CatBoost (tuned)</td><td>7.2 %</td><td>385,023</td></tr><tr><td>LightGBM (tuned, monotonic)</td><td>7.2 %</td><td>376,162</td></tr><tr><td>Voting (CatBoost + LightGBM)</td><td>7.1 %</td><td>371,212</td></tr><tr class="hl"><td>Stacking (ridge meta-model)</td><td>7.1 %</td><td>370,861</td></tr></table>
+<p><b>Test, scored once (Stacking (ridge meta-model)):</b> MAPE 9.7 % · median error
+4.5 % · R² (log) 0.929<br>
+<b>80 % price range:</b> covers 79.7 % of test cars · <b>tax feature:</b> CV log-RMSE
+0.1095 → 0.1097 (small gain)</p><div class="foot">5 / 8</div></div>
 <div class="s"><h2>Why this price? (SHAP)</h2><div class="row">
 <img src="figures/shap_bar.png" style="width:48%"><img src="figures/shap_waterfall_typical.png" style="width:48%">
 </div><div class="foot">6 / 8</div></div>

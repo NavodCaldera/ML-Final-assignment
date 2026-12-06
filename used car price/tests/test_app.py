@@ -32,7 +32,8 @@ def fake_cars(n: int = 400, seed: int = 42) -> tuple[pd.DataFrame, np.ndarray]:
     mileage = rng.uniform(10_000, 200_000, n)
     age = SCRAPE_YEAR - yom
     X = pd.DataFrame({
-        "make": "Toyota", "model": model, "body_type": np.where(model == "Axio", "sedan", "hatchback"),
+        "make": "Toyota", "model": model, "generation": model,
+        "body_type": np.where(model == "Axio", "sedan", "hatchback"),
         "fuel_type": np.where(model == "Aqua", "hybrid", "petrol"), "transmission": "automatic",
         "condition": "registered", "town": rng.choice(["Colombo", "Kandy", "Galle"], n),
         "age": age.astype(float), "mileage_km": mileage, "km_per_year": mileage / np.maximum(age, 1),

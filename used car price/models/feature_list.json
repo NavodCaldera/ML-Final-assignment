@@ -1,6 +1,7 @@
 [
   "make",
   "model",
+  "generation",
   "body_type",
   "fuel_type",
   "transmission",

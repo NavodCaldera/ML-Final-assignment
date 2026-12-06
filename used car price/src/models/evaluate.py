@@ -61,7 +61,10 @@ def load_split(name: str, tiers=ALL_TIERS, features: list[str] | None = None, pa
     X holds the features of `tiers` (or the explicit `features` list), y = log_price, groups = dup_group.
     """
     df = load_data(path) if data is None else data
-    rows = df[df["split"].isin(name.split("+"))].reset_index(drop=True)
+    rows = df[df["split"].isin(name.split("+"))]
+    if "price_outlier" in rows.columns:  # D52: drop flagged TRAIN rows only; validation / test stay untouched
+        rows = rows[~(rows["price_outlier"].astype(bool) & (rows["split"] == "train"))]
+    rows = rows.reset_index(drop=True)
     cols = features if features is not None else features_for(tiers)
     return rows[cols].copy(), rows[TARGET].astype(float), rows["dup_group"]
 

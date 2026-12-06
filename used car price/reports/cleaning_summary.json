@@ -1,36 +1,50 @@
 {
-  "parsed_rows": 3648,
+  "parsed_rows": 8518,
   "removed_by_reason": {
-    "engine_cc_set_missing": 23,
-    "mileage_set_missing": 143,
-    "brand_new": 17,
-    "price_missing": 551,
-    "price_below_min": 9,
-    "yom_invalid": 18,
-    "mileage_impossible": 2
+    "engine_cc_set_missing": 75,
+    "mileage_set_missing": 514,
+    "brand_new": 21,
+    "price_missing": 1467,
+    "price_below_min": 31,
+    "yom_invalid": 83,
+    "mileage_impossible": 6,
+    "excluded_model_too_few_listings": 837
   },
-  "clean_rows": 3051,
-  "duplicate_listings_removed": 224,
-  "final_rows": 2827,
+  "clean_rows": 6073,
+  "duplicate_listings_removed": 534,
+  "final_rows": 5539,
   "rows_per_split": {
-    "train": 1977,
-    "test": 425,
-    "validation": 425
+    "train": 3876,
+    "test": 833,
+    "validation": 830
   },
   "rows_per_model": {
+    "toyota/corolla": 827,
+    "suzuki/wagon-r": 634,
+    "toyota/axio": 629,
+    "honda/fit": 580,
+    "toyota/premio": 475,
+    "mitsubishi/lancer": 445,
     "toyota/vitz": 402,
-    "toyota/axio": 386,
     "toyota/aqua": 372,
-    "toyota/premio": 366,
-    "suzuki/wagon-r": 342,
-    "toyota/corolla": 313,
-    "suzuki/alto": 164,
+    "suzuki/swift": 369,
+    "suzuki/alto": 349,
+    "toyota/prius": 306,
     "toyota/allion": 138,
-    "honda/fit": 99,
-    "suzuki/swift": 84,
-    "mitsubishi/lancer": 82,
-    "toyota/prius": 66,
     "honda/grace": 13
   },
-  "excise_available_share": 0.877
+  "train_price_outliers_dropped": 58,
+  "price_outliers_by_model": {
+    "Lancer": 15,
+    "Corolla": 14,
+    "Swift": 13,
+    "Wagon R": 10,
+    "Prius": 7,
+    "Aqua": 6,
+    "Fit": 4,
+    "Premio": 1,
+    "Alto": 1,
+    "Axio": 1
+  },
+  "excise_available_share": 0.874
 }

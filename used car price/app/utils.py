@@ -19,6 +19,7 @@ import pandas as pd
 
 from src.config import CAT_FEATURES, MODELS_DIR, NUM_FEATURES, SCRAPE_YEAR
 from src.data.clean import load_specs
+from src.features.generation import generation_of
 from src.features.tax import REFERENCE_AGE_YEARS, excise_estimate, load_tax_table
 from src.features.text_flags import text_flags
 
@@ -94,7 +95,8 @@ def build_row(inputs: dict, specs: pd.DataFrame, tax_table: pd.DataFrame) -> pd.
     fuel = spec["fuel_override"] or str(inputs["fuel_type"]).lower()  # same override rule as src/data/clean.py
 
     row = {
-        "make": spec["make"], "model": spec["model"], "body_type": spec["body_type"], "fuel_type": fuel,
+        "make": spec["make"], "model": spec["model"], "generation": generation_of(spec["make"], spec["model"], yom),
+        "body_type": spec["body_type"], "fuel_type": fuel,
         "transmission": inputs.get("transmission"), "condition": inputs.get("condition"), "town": inputs.get("town"),
         "yom": yom, "age": age, "mileage_km": mileage, "km_per_year": mileage / max(age, 1), "engine_cc": engine_cc,
     }  # fmt: skip
