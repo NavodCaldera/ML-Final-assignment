@@ -21,10 +21,12 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.config import EXCLUDED_MODELS, INTERIM_DIR, PROCESSED_DIR, RANDOM_STATE, REPORTS_DIR, TIER2
+from src.config import EXCLUDED_MODELS, INTERIM_DIR, MIN_YOM, PROCESSED_DIR, RANDOM_STATE, REPORTS_DIR, TIER2
 from src.data.clean import clean, load_specs
 from src.data.dedupe import assign_dup_groups, keep_latest
 from src.data.outliers import flag_price_outliers
+from src.data.sanity import apply_sanity
+from src.data.scope import apply_scope
 from src.features.build_features import add_features
 from src.features.tax import load_tax_table
 
@@ -57,6 +59,8 @@ def grouped_split(df: pd.DataFrame, sizes=(0.70, 0.15, 0.15), seed: int = RANDOM
 def main() -> None:
     parsed = pd.read_csv(INTERIM_DIR / "parsed_listings.csv")
     cleaned, reasons = clean(parsed, load_specs())
+    cleaned, sanity_reasons = apply_sanity(cleaned)  # D59, D60: model-specific year and engine-size rules
+    reasons.update(sanity_reasons)
     excluded = cleaned["model"].isin(EXCLUDED_MODELS)
     reasons["excluded_model_too_few_listings"] = int(excluded.sum())
     cleaned = cleaned[~excluded].reset_index(drop=True)
@@ -64,6 +68,10 @@ def main() -> None:
     cleaned["split"] = grouped_split(cleaned)
     full = add_features(cleaned, load_tax_table())
     final = keep_latest(full).reset_index(drop=True)
+    rows_before_scope = len(final)
+    duplicates_removed = len(full) - len(final)
+    final, scope_removed = apply_scope(final)  # D58: cars made in MIN_YOM or later
+    full = full[full["yom"] >= MIN_YOM].reset_index(drop=True)
     final["price_outlier"] = flag_price_outliers(final, final["split"] == "train")
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
@@ -74,7 +82,9 @@ def main() -> None:
         "parsed_rows": len(parsed),
         "removed_by_reason": reasons,
         "clean_rows": len(cleaned),
-        "duplicate_listings_removed": len(full) - len(final),
+        "duplicate_listings_removed": duplicates_removed,
+        "scope": {"rule": f"year of manufacture >= {MIN_YOM}", "rows_before": rows_before_scope,
+                  "removed": scope_removed},
         "final_rows": len(final),
         "rows_per_split": final["split"].value_counts().to_dict(),
         "rows_per_model": final["model_key"].value_counts().to_dict(),

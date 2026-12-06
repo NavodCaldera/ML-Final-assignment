@@ -10,20 +10,19 @@
         "fuel_type",
         "transmission",
         "condition",
-        "town",
         "age",
         "mileage_km",
         "km_per_year",
         "engine_cc"
       ],
       "cv": {
-        "mae_lkr": 417829.551510895,
-        "rmse_lkr": 678344.1105656202,
-        "mape": 0.07384161379968285,
-        "median_ape": 0.047090638516924126,
-        "r2_log": 0.969888897340415,
-        "rmse_log": 0.11029609799577597,
-        "n": 3818
+        "mae_lkr": 401010.04215047404,
+        "rmse_lkr": 618319.5628786328,
+        "mape": 0.05393186645968686,
+        "median_ape": 0.04048380653074778,
+        "r2_log": 0.9598683216618484,
+        "rmse_log": 0.07358146036622665,
+        "n": 3941
       },
       "excise_available_share": null
     },
@@ -36,7 +35,6 @@
         "fuel_type",
         "transmission",
         "condition",
-        "town",
         "age",
         "mileage_km",
         "km_per_year",
@@ -50,13 +48,13 @@
         "good_condition_claim"
       ],
       "cv": {
-        "mae_lkr": 416099.5234993266,
-        "rmse_lkr": 680413.1451525558,
-        "mape": 0.07319033854156912,
-        "median_ape": 0.046454943553443116,
-        "r2_log": 0.9702948965946648,
-        "rmse_log": 0.10954999269443551,
-        "n": 3818
+        "mae_lkr": 400144.6635153961,
+        "rmse_lkr": 615161.6916516941,
+        "mape": 0.053745209490110496,
+        "median_ape": 0.041126559509871,
+        "r2_log": 0.9603905864924416,
+        "rmse_log": 0.07310110597527496,
+        "n": 3941
       },
       "excise_available_share": null
     },
@@ -69,7 +67,6 @@
         "fuel_type",
         "transmission",
         "condition",
-        "town",
         "age",
         "mileage_km",
         "km_per_year",
@@ -84,18 +81,18 @@
         "excise_estimate_lkr"
       ],
       "cv": {
-        "mae_lkr": 417326.28116731043,
-        "rmse_lkr": 679688.9642473417,
-        "mape": 0.07335167806630671,
-        "median_ape": 0.04704056325536907,
-        "r2_log": 0.9702248005368537,
-        "rmse_log": 0.1096791707980467,
-        "n": 3818
+        "mae_lkr": 397032.94442962745,
+        "rmse_lkr": 609446.0687825672,
+        "mape": 0.053321429041704,
+        "median_ape": 0.04079969249136043,
+        "r2_log": 0.960799478522364,
+        "rmse_log": 0.07272281205119,
+        "n": 3941
       },
-      "excise_available_share": 0.8784704033525406
+      "excise_available_share": 0.875412331895458
     }
   },
-  "note": "Tier 3 note: adding excise_estimate_lkr changes CV log-RMSE from 0.1095 to 0.1097 (not better).",
+  "note": "Tier 3 note: adding excise_estimate_lkr changes CV log-RMSE from 0.0731 to 0.0727 (better).",
   "leakage_check": {
     "n_listings": 4242,
     "n_groups": 3876,
@@ -118,6 +115,6 @@
       "n": 4242
     },
     "rmse_log_gap_random_minus_grouped": -0.004584701876272135,
-    "note": "Random CV looks better than grouped CV by 0.0046 log-RMSE: copies of one car on both sides of a split flatter the score."
+    "note": "from the last run with the local full table"
   }
 }

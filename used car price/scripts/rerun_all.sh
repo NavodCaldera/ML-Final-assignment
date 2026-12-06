@@ -18,10 +18,13 @@ step() { echo "=== $*  ($(date +%H:%M))"; }
 if [ "${1:-}" != "--from-dataset" ]; then
   step parse;   $P -m src.data.parse_listings 2>&1 | tail -3
   step dataset; $P -m src.data.build_dataset 2>&1 | grep -E '"final_rows"' || true
+else
+  step scope;   $P -m src.data.scope   # D58; changes nothing if the published CSV is already in scope
 fi
 for m in src.eda src.models.baselines src.models.tune src.models.train src.models.intervals src.models.ablation \
          src.models.evaluate src.models.per_model src.explain.shap_analysis src.data.data_card src.data.package_dataset; do
-  step "$m"; $P -m "$m" 2>&1 | grep -v -i "warning\|plot_\|ax =" | tail -8
+  step "$m"; LOG=$(mktemp); $P -m "$m" > "$LOG" 2>&1 || { tail -30 "$LOG"; exit 1; }
+  { grep -v -i "warning\|plot_\|ax =" "$LOG" || true; } | tail -8; rm -f "$LOG"
 done
 $P -c "from src.models.evaluate import write_results_md as w; w()"
 $P scripts/update_readme.py

@@ -8,42 +8,51 @@
     "price_below_min": 31,
     "yom_invalid": 83,
     "mileage_impossible": 7,
-    "excluded_model_too_few_listings": 837
+    "excluded_model_too_few_listings": 837,
+    "yom_after_production_end": 6,
+    "engine_cc_not_valid_for_model": 50,
+    "fuel_not_valid_for_model": 6
   },
   "clean_rows": 7233,
   "duplicate_listings_removed": 711,
-  "final_rows": 6522,
+  "final_rows": 5680,
   "rows_per_split": {
-    "train": 4566,
-    "test": 978,
-    "validation": 978
+    "train": 3984,
+    "validation": 850,
+    "test": 846
   },
   "rows_per_model": {
-    "toyota/corolla": 827,
-    "suzuki/wagon-r": 756,
-    "suzuki/alto": 714,
+    "suzuki/wagon-r": 755,
+    "suzuki/alto": 709,
     "toyota/axio": 629,
-    "toyota/vitz": 599,
+    "toyota/vitz": 590,
     "honda/fit": 580,
     "toyota/aqua": 501,
-    "toyota/premio": 497,
-    "suzuki/swift": 462,
-    "mitsubishi/lancer": 445,
+    "toyota/premio": 478,
+    "suzuki/swift": 459,
     "toyota/prius": 361,
+    "toyota/corolla": 352,
     "toyota/allion": 138,
+    "mitsubishi/lancer": 115,
     "honda/grace": 13
   },
-  "train_price_outliers_dropped": 57,
+  "train_price_outliers_dropped": 43,
   "price_outliers_by_model": {
     "Aqua": 17,
-    "Swift": 15,
-    "Lancer": 15,
-    "Wagon R": 10,
-    "Corolla": 10,
-    "Alto": 7,
+    "Swift": 12,
+    "Wagon R": 9,
+    "Corolla": 8,
     "Prius": 7,
     "Fit": 4,
+    "Alto": 3,
+    "Lancer": 2,
+    "Vitz": 1,
     "Axio": 1
   },
-  "excise_available_share": 0.874
+  "excise_available_share": 0.876,
+  "scope": {
+    "rule": "year of manufacture >= 2000",
+    "rows_before": 6522,
+    "removed": 836
+  }
 }

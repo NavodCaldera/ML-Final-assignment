@@ -58,6 +58,10 @@ MODELS: list[tuple[str, str, str]] = [
 # test split) for a reliable price or a per-model check.
 EXCLUDED_MODELS = ["Mira", "Yaris", "Roomy", "Sunny", "Dayz"]
 
+# D58: project scope = cars made in MIN_YOM or later. Older cars (mostly 1980s-90s Corollas and Lancers) are priced
+# mainly on condition, which ads do not show, and are not what most buyers are choosing between.
+MIN_YOM = 2000
+
 # --- Cleaning bounds (PLAN section 7) ---
 PRICE_MIN = 500_000
 PRICE_MAX = 150_000_000
@@ -65,7 +69,9 @@ MILEAGE_MAX = 500_000
 
 # --- Features (PLAN section 6; the tiers drive the ablation study) ---
 TIER1 = [
-    "make", "model", "generation", "body_type", "fuel_type", "transmission", "condition", "town",
+    # town is not a model input (D62): 201 towns, most with a handful of cars; dropping it lowered LightGBM's grouped-CV
+    # error significantly and left CatBoost unchanged. The column stays in the published dataset.
+    "make", "model", "generation", "body_type", "fuel_type", "transmission", "condition",
     "age", "mileage_km", "km_per_year", "engine_cc",
 ]
 TIER2 = [
@@ -73,7 +79,7 @@ TIER2 = [
 ]
 TIER3 = ["excise_estimate_lkr"]
 
-CAT_FEATURES = ["make", "model", "generation", "body_type", "fuel_type", "transmission", "condition", "town"]
+CAT_FEATURES = ["make", "model", "generation", "body_type", "fuel_type", "transmission", "condition"]
 NUM_FEATURES = ["age", "mileage_km", "km_per_year", "engine_cc", *TIER2, *TIER3]
 
 TARGET = "log_price"

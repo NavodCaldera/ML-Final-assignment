@@ -1,7 +1,7 @@
 # Project status and handoff (6 Dec 2026)
 
 Read this first if you are picking up the project. Rules for any agent: [CLAUDE.md](../CLAUDE.md). Every choice
-made so far, with its reason: [DECISIONS.md](DECISIONS.md) (D1-D57).
+made so far, with its reason: [DECISIONS.md](DECISIONS.md) (D1-D63).
 
 ## Links (the three the brief asks for)
 
@@ -15,7 +15,7 @@ made so far, with its reason: [DECISIONS.md](DECISIONS.md) (D1-D57).
 
 | Requirement | Status | Where |
 |---|---|---|
-| 2.1 Sri Lankan dataset | done: 5,539 used car listings, 13 car models, riyasewana.com + ikman.lk | `data/processed/used_cars_lk.csv` |
+| 2.1 Sri Lankan dataset | done: 5,680 used cars made 2000 onwards, 13 car models, riyasewana.com + ikman.lk | `data/processed/used_cars_lk.csv` |
 | 2.2 Dataset published + data card | done | `data/processed/`, `DATA_CARD.md` |
 | 2.3 Complex model vs baselines, tuning, metrics | done: stacking of tuned CatBoost + LightGBM; baselines median lookup, linear regression, decision tree; Optuna tuning; 12-family CV comparison | `models/*.json`, `notebooks/02_explore_and_preprocess.ipynb` |
 | 2.4 Application | done: Streamlit, price range + verdict + SHAP + tax what-if | `app/streamlit_app.py` |
@@ -27,40 +27,25 @@ made so far, with its reason: [DECISIONS.md](DECISIONS.md) (D1-D57).
 | Submit on Moodle | **not done** (deadline was 4 Dec 2026, so late) | the student uploads report, slides, ZIP |
 | 5-minute presentation with live demo | **not done** | slides above |
 
-## Current results (from `models/metrics.json`, 13 car models)
+## Current results (from `models/metrics.json`, 5,680 cars)
 
-* Chosen model: stacking (lowest validation log-RMSE). Validation MAPE 7.1 %.
-* Test, scored once: MAPE 9.7 %, median error 4.5 %, R² (log) 0.929; 80 % range covers 79.7 % of test cars.
-* Test MAPE by car model: Premio 4.2, Aqua 4.5, Swift 4.8, Axio 4.9, Wagon R 4.9, Allion 5.1, Vitz 5.1, Fit 5.7,
-  Prius 5.7, Alto 6.2, Corolla 20.6, Lancer 33.7. Corolla / Lancer are pulled up by a few impossible prices in the
-  test split (e.g. a 2020 Corolla at Rs. 1.7 M); without the 10 worst test cars overall MAPE is 6.6 %.
-* 12-model grouped CV (train split): voting 7.20 %, random forest 7.30 %, LightGBM 7.34 %, CatBoost 7.37 %, ...,
-  linear regression 8.54 %, kNN 12.36 %.
+* Scope and data rules (D58-D63): cars made 2000 onwards (836 older cars out); years after the model's production
+  ended dropped (6); impossible engine sizes (50) and fuels (6) set to missing; town no longer a model input.
+  Every rule applies to every split; price outliers are still dropped from training only.
+* Chosen model: CatBoost (lowest validation log-RMSE 0.0774; stacking 0.0776, voting 0.0776, LightGBM 0.0797).
+* Test, scored once (846 cars): MAPE 5.05 %, median error 3.6 %, R² (log) 0.957; 80 % range covers 82.4 % of test
+  cars (mean width Rs. 1.32 M). Without the 9 test cars whose price the train-learned outlier rule flags: MAPE 4.9 %
+  (reported only). Hardest models: Corolla 8.3 %, Lancer 6.8 %.
+* The app uses the monotonic LightGBM quantile models (validation MAPE 5.56 % vs CatBoost 5.38 %) so prices never
+  rise with age or mileage.
+* 12-model grouped CV (train split): voting 5.21 %, CatBoost 5.26 %, gradient boosting 5.31 %, random forest
+  5.33 %, LightGBM 5.33 %, ..., linear regression 6.46 %, kNN 7.97 %.
 
-## Open work (state at handoff, 6 Dec 2026 ~16:15)
+## Open work
 
-Scraping is **finished** (the other session stopped; `data/raw/crawl10.log` ends with "STOPPED BY USER"). The final
-scrape was parsed and `data/processed/used_cars_lk.csv` rebuilt on the laptop: **6,522 cars** (train 4,566 /
-validation ~978 / test 978), up from 5,539, mainly Wagon R (756) and Alto (714). The raw pages and the parsed text
-stay on the laptop (D10: site terms; descriptions are never published).
-
-**Everything in `models/`, `reports/`, the notebooks, `DATA_CARD.md` and the README results is still from the
-5,539-car run and must be regenerated from the new CSV.** That needs no laptop:
-
-```bash
-cd "used car price"
-pip install -r requirements-dev.txt          # Python 3.12
-python -m ipykernel install --user --name used-car
-bash scripts/rerun_all.sh --from-dataset     # ~1.5 h, mostly Optuna tuning; tests + lint at the end
-```
-
-* The ablation's leakage check needs a local-only file; when it is missing the script keeps the last real result.
-* PDFs are printed with a headless Chromium/Edge; without one, `reports/report.html` and `slides.html` are still
-  written and can be printed to PDF from a browser.
-* `dist/used-car-worth-source.zip` is git-ignored: attach it from the run, or build it with `python scripts/make_zip.py`.
-
-Then: check the new numbers in `models/metrics.json` against the text of the report (all numbers come from the
-JSON files, never typed by hand), commit in small steps (`results: ...`, `docs: ...`) and push.
+* Rebuilt from the published CSV with `bash scripts/rerun_all.sh --from-dataset` (scope and sanity step included).
+  A laptop rebuild from the raw pages applies the same rules inside `build_dataset`.
+* The leakage check in `models/ablation.json` still comes from the last run with the local full table (laptop only).
+* Possible next step (D63): generations for 8 more models gave LightGBM a small CV gain in the final re-check.
 
 Still for the student: proof-read the PDFs, check the app opens without login, submit on Moodle, prepare the talk.
-The deployed app picks up the new model automatically once `main` has the new `models/` files.

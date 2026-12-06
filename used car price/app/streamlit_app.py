@@ -22,7 +22,7 @@ import streamlit as st  # noqa: E402
 from app import utils  # noqa: E402
 from src.app_logic.verdict import verdict  # noqa: E402
 from src.app_logic.what_if import what_if_curve  # noqa: E402
-from src.config import MILEAGE_MAX, MODELS_DIR, SCRAPE_YEAR  # noqa: E402
+from src.config import MILEAGE_MAX, MIN_YOM, MODELS_DIR, SCRAPE_YEAR  # noqa: E402
 from src.models.intervals import predict_range  # noqa: E402
 
 LINKS = {
@@ -119,7 +119,7 @@ condition = st.sidebar.selectbox(
     "Condition", stats["conditions"], key="condition", format_func=lambda c: c.replace("_", " ").capitalize()
 )
 yom = st.sidebar.slider(
-    "Year of manufacture", 1980, SCRAPE_YEAR, min(max(2015, stats["yom_min"]), stats["yom_max"]), key="yom"
+    "Year of manufacture", MIN_YOM, SCRAPE_YEAR, min(max(2015, stats["yom_min"]), stats["yom_max"]), key="yom"
 )
 mileage = st.sidebar.number_input("Mileage (km)", 0, MILEAGE_MAX, 80_000, step=5_000, key="mileage")
 default_cc = int(stats.get("engine_cc_by_model", {}).get(model, 1000))
@@ -137,9 +137,12 @@ else:
 transmission = st.sidebar.selectbox(
     "Transmission", stats["transmissions"], key="transmission", format_func=str.capitalize
 )
-town = st.sidebar.selectbox(
-    "Town", [*stats["towns"], "other"], key="town", format_func=lambda t: "Other / not listed" if t == "other" else t
-)
+town = "other"  # not a model input since D62; kept so older saved models still get the column
+if "town" in art["feature_list"]:
+    town = st.sidebar.selectbox(
+        "Town", [*stats["towns"], "other"], key="town",
+        format_func=lambda t: "Other / not listed" if t == "other" else t,
+    )
 
 st.sidebar.header("The asking price")
 asking = st.sidebar.number_input(

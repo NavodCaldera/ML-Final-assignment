@@ -13,7 +13,7 @@ import json
 
 import pandas as pd
 
-from src.config import DELAY_S, DETAIL_CAP, MODELS, PROJECT_ROOT, REPORTS_DIR, USER_AGENT
+from src.config import DELAY_S, DETAIL_CAP, MIN_YOM, MODELS, PROJECT_ROOT, REPORTS_DIR, USER_AGENT
 from src.data.build_dataset import OUT_CSV, PUBLISHED_COLUMNS, SUMMARY
 from src.data.clean import load_specs
 from src.features.tax import REFERENCE_AGE_YEARS, load_tax_table
@@ -248,6 +248,14 @@ def render_card(
         f"{_num(summary.get('duplicate_listings_removed'))} duplicate listings were removed, keeping the latest "
         "listing of each group. The `split` column assigns whole duplicate groups to train / validation / test "
         "(70 / 15 / 15 within each model), so copies of one car never sit in two splits.",
+        *([
+            "",
+            f"**Scope (DECISIONS D58):** only cars made in {MIN_YOM} or later are kept: "
+            f"{_num(summary['scope']['removed'])} older cars were removed from "
+            f"{_num(summary['scope']['rows_before'])}, "
+            f"leaving {_num(summary.get('final_rows'))}. Older cars (mostly 1980s-90s Corollas and Lancers) are priced "
+            "mainly on condition, which the ads do not show.",
+        ] if summary.get("scope") else []),
         "",
         "## Limitations",
         "",
