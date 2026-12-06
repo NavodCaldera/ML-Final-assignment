@@ -41,7 +41,7 @@ km per year is derived from mileage and is not constrained, so switching the app
 AUTHOR = os.environ.get("REPORT_AUTHOR", "H. N. C. Caldera (Helessage Navod Chamindu Caldera) · 235511M")
 REPO_URL = "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price"
 DATA_URL = os.environ.get(
-    "DATA_URL", "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed"
+    "DATA_URL", "https://www.kaggle.com/datasets/navodcaldera/sri-lanka-used-car-asking-prices-2026"
 )
 APP_URL = os.environ.get("APP_URL", "https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app")
 EDGE = [

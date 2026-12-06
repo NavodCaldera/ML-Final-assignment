@@ -52,7 +52,7 @@ made so far, with its reason: [DECISIONS.md](DECISIONS.md) (D1-D63).
   whole model for thin year bands (drops most 2021+ Aquas, Swifts, Priuses, Fits from training); about 10
   near-duplicate pairs across splits; placeholder mileages (12345, 123456); year-unaware engine and fuel rules;
   km per year not monotone-constrained. Fixing them needs a retrain and a disclosed re-score of the test set.
-* Dataset on Kaggle: package in `dist/kaggle` (`kaggle datasets create -p dist/kaggle --public`); add the link to
-  README, `app/streamlit_app.py` LINKS and `scripts/make_docs.py` DATA_URL.
+* Dataset published on Kaggle (https://www.kaggle.com/datasets/navodcaldera/sri-lanka-used-car-asking-prices-2026, CC BY-NC-SA 4.0) with a copy on GitHub (`data/processed`: CSV,
+  DATA_CARD.md, tax_table.csv) (D67).
 
 Still for the student: proof-read the PDFs, check the app opens without login, submit on Moodle, prepare the talk.

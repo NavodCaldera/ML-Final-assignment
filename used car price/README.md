@@ -6,7 +6,7 @@ CM3720 Machine Learning: individual final assignment.
 | | |
 |---|---|
 | Live app | [https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app](https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app) |
-| Dataset | Kaggle: *link added after upload* · files + data card on GitHub: [data/processed](data/processed) |
+| Published dataset | Kaggle: [https://www.kaggle.com/datasets/navodcaldera/sri-lanka-used-car-asking-prices-2026](https://www.kaggle.com/datasets/navodcaldera/sri-lanka-used-car-asking-prices-2026) · GitHub copy: [data/processed](https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed) (CSV, data card and tax table) |
 | Data card | [DATA_CARD.md](DATA_CARD.md) |
 | Repository | https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price |
 

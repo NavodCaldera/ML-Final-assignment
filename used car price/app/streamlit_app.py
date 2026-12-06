@@ -27,8 +27,8 @@ from src.models.intervals import predict_range  # noqa: E402
 
 LINKS = {
     "GitHub repository": "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price",
-    "Dataset (Kaggle)": None,  # filled in after upload
-    "Dataset files and data card (GitHub)":
+    "Published dataset (Kaggle)": "https://www.kaggle.com/datasets/navodcaldera/sri-lanka-used-car-asking-prices-2026",
+    "Dataset copy, data card and tax table (GitHub)":
         "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed",
 }
 LIMITATIONS = [
