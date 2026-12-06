@@ -171,119 +171,120 @@
     "lightgbm": "tuning_results.json"
   },
   "intervals": {
-    "coverage": 0.8238770685579196,
-    "mean_width_lkr": 1319261.7005800884,
+    "coverage": 0.8191489361702128,
+    "mean_width_lkr": 1386275.3680093077,
     "target": 0.8,
     "n_test": 846,
-    "cqr_offset": 0.010176932377783388,
-    "coverage_before_cqr": 0.7446808510638298,
-    "mean_width_lkr_before_cqr": 1137514.9819822474,
+    "cqr_offset": 0.016050032843992312,
+    "coverage_before_cqr": 0.7293144208037825,
+    "mean_width_lkr_before_cqr": 1060554.3946642124,
     "n_calibration": 850,
-    "coverage_global_offset": 0.8132387706855791,
-    "mean_width_lkr_global_offset": 1289228.1955188015,
+    "coverage_global_offset": 0.8226950354609929,
+    "mean_width_lkr_global_offset": 1297934.2151916004,
     "per_model": {
       "Allion": {
         "n": 20,
-        "coverage_global": 0.75,
-        "coverage_mondrian": 0.75,
-        "mean_width_lkr": 1490158.71604298,
-        "offset": 0.010176932377783388
+        "coverage_global": 0.9,
+        "coverage_mondrian": 0.9,
+        "mean_width_lkr": 1517890.7826063316,
+        "offset": 0.016050032843992312
       },
       "Alto": {
         "n": 106,
-        "coverage_global": 0.8018867924528302,
-        "coverage_mondrian": 0.8018867924528302,
-        "mean_width_lkr": 527069.3689279717,
-        "offset": 0.00859373272899866
+        "coverage_global": 0.8584905660377359,
+        "coverage_mondrian": 0.8584905660377359,
+        "mean_width_lkr": 579637.4044071926,
+        "offset": 0.016050032843992312
       },
       "Aqua": {
         "n": 75,
-        "coverage_global": 0.7466666666666667,
-        "coverage_mondrian": 0.7733333333333333,
-        "mean_width_lkr": 1281259.2848700185,
-        "offset": 0.013903233227663847
+        "coverage_global": 0.8266666666666667,
+        "coverage_mondrian": 0.84,
+        "mean_width_lkr": 1541666.8040751182,
+        "offset": 0.0263309390918689
       },
       "Axio": {
         "n": 95,
-        "coverage_global": 0.8210526315789474,
-        "coverage_mondrian": 0.8210526315789474,
-        "mean_width_lkr": 1736234.01462801,
-        "offset": 0.010432365350370176
+        "coverage_global": 0.7789473684210526,
+        "coverage_mondrian": 0.7684210526315789,
+        "mean_width_lkr": 1673780.5512554257,
+        "offset": 0.012945982834907
       },
       "Corolla": {
         "n": 50,
-        "coverage_global": 0.78,
+        "coverage_global": 0.7,
         "coverage_mondrian": 0.84,
-        "mean_width_lkr": 2298409.637115849,
-        "offset": 0.034328720014958236
+        "mean_width_lkr": 2080724.4141584926,
+        "offset": 0.0597080002844983
       },
       "Fit": {
         "n": 87,
-        "coverage_global": 0.8735632183908046,
-        "coverage_mondrian": 0.8045977011494253,
-        "mean_width_lkr": 1444160.6226219612,
-        "offset": -0.008165810141814944
+        "coverage_global": 0.8850574712643678,
+        "coverage_mondrian": 0.7816091954022989,
+        "mean_width_lkr": 1447175.203229032,
+        "offset": 0.0020311940971460274
       },
       "Grace": {
         "n": 2,
         "coverage_global": 0.5,
         "coverage_mondrian": 0.5,
-        "mean_width_lkr": 1087747.1382035795,
-        "offset": 0.010176932377783388
+        "mean_width_lkr": 907781.7112431442,
+        "offset": 0.016050032843992312
       },
       "Lancer": {
         "n": 15,
-        "coverage_global": 0.8666666666666667,
-        "coverage_mondrian": 0.8666666666666667,
-        "mean_width_lkr": 1432523.2751336943,
-        "offset": 0.010176932377783388
+        "coverage_global": 0.7333333333333333,
+        "coverage_mondrian": 0.7333333333333333,
+        "mean_width_lkr": 1040996.0236679543,
+        "offset": 0.016050032843992312
       },
       "Premio": {
         "n": 71,
-        "coverage_global": 0.8309859154929577,
-        "coverage_mondrian": 0.8309859154929577,
-        "mean_width_lkr": 1637820.9409723117,
-        "offset": 0.006083672545980079
+        "coverage_global": 0.8450704225352113,
+        "coverage_mondrian": 0.8169014084507042,
+        "mean_width_lkr": 1740107.90942454,
+        "offset": 0.014070717510275443
       },
       "Prius": {
         "n": 54,
-        "coverage_global": 0.8703703703703703,
-        "coverage_mondrian": 0.9629629629629629,
-        "mean_width_lkr": 2369263.9245138806,
-        "offset": 0.03333791937627595
+        "coverage_global": 0.8888888888888888,
+        "coverage_mondrian": 0.9444444444444444,
+        "mean_width_lkr": 2872747.0054945974,
+        "offset": 0.070973691141063
       },
       "Swift": {
         "n": 69,
         "coverage_global": 0.7391304347826086,
         "coverage_mondrian": 0.7391304347826086,
-        "mean_width_lkr": 945874.6712512509,
-        "offset": 0.013243028449497984
+        "mean_width_lkr": 1024208.2849709016,
+        "offset": 0.02295321272263884
       },
       "Vitz": {
         "n": 88,
         "coverage_global": 0.8522727272727273,
-        "coverage_mondrian": 0.8522727272727273,
-        "mean_width_lkr": 861068.6726521023,
-        "offset": 0.011665659306604681
+        "coverage_mondrian": 0.8295454545454546,
+        "mean_width_lkr": 922874.336843437,
+        "offset": 0.011971217599537454
       },
       "Wagon R": {
         "n": 114,
         "coverage_global": 0.8157894736842105,
-        "coverage_mondrian": 0.8596491228070176,
-        "mean_width_lkr": 1051714.5599894489,
-        "offset": 0.014971773087518514
+        "coverage_mondrian": 0.8157894736842105,
+        "mean_width_lkr": 1126536.296528637,
+        "offset": 0.018968383628770624
       }
     },
-    "method": "q10 / q90: LightGBM quantile objective (alpha 0.1 / 0.9, unconstrained: LightGBM forbids monotone constraints with it); q50: monotonic LightGBM (L2 on log price); tuned LightGBM settings; fitted on train; CQR offset per car model (Mondrian, D53; global offset for models with < 40 validation cars) from validation; coverage on test"
+    "family": "catboost",
+    "method": "q10 / q90: CatBoost quantile loss (alpha 0.1 / 0.9), tuned CatBoost settings, fitted on train; q50: the chosen CatBoost (final_model.joblib, train + validation, D66); CQR offset per car model (Mondrian, D53; global offset for models with < 40 validation cars) from validation; coverage on test"
   },
   "app_model": {
     "test": {
-      "mae_lkr": 395728.8613712956,
-      "rmse_lkr": 759011.6965535234,
-      "mape": 0.051467489766757316,
-      "median_ape": 0.03537330324469035,
-      "r2_log": 0.9553034294897458,
-      "rmse_log": 0.0797572753065759,
+      "mae_lkr": 397673.2508714047,
+      "rmse_lkr": 834817.5105678091,
+      "mape": 0.05082313240986153,
+      "median_ape": 0.036321080554050075,
+      "r2_log": 0.9557169242403991,
+      "rmse_log": 0.07938749477217258,
       "n": 846
     },
     "model": "monotonic LightGBM q50 (quantile_models.joblib), trained on train only"
