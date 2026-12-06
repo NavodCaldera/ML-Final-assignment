@@ -26,6 +26,7 @@ from src.models.evaluate import (
     load_data,
     load_split,
     price_metrics,
+    read_json,
     save_json,
     write_results_md,
 )
@@ -82,6 +83,10 @@ def main() -> dict:
                 f"({'better' if t3 < t2 else 'not better'}).")  # fmt: skip
     out = {"protocol": "same tuned LightGBM, GroupKFold(5) on dup_group, train rows only", "tiers": tiers,
            "note": note, "leakage_check": leakage_check(params)}  # fmt: skip
+    old = read_json(MODELS_DIR / "ablation.json") or {}
+    if "skipped" in out["leakage_check"] and "skipped" not in old.get("leakage_check", {"skipped": 1}):
+        # the full table is local only (D10); keep the last real check instead of losing it
+        out["leakage_check"] = {**old["leakage_check"], "note": "from the last run with the local full table"}
     print(note)
     save_json(out, MODELS_DIR / "ablation.json")
     write_results_md()
