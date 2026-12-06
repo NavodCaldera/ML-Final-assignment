@@ -463,13 +463,17 @@ data card</li></ul></div>""",
 
 
 def to_pdf(src: Path) -> Path:
-    edge = next((e for e in EDGE if Path(e).exists()), None)
+    import shutil
+
+    linux = [shutil.which(n) for n in ("chromium", "chromium-browser", "google-chrome", "microsoft-edge")]
+    edge = next((e for e in [*EDGE, *filter(None, linux)] if Path(e).exists()), None)
     out = src.with_suffix(".pdf")
     if edge is None:
         print(f"Edge not found: open {src} in a browser and print to PDF")
         return out
     subprocess.run(
-        [edge, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={out}", src.as_uri()],
+        [edge, "--headless", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer",
+         f"--print-to-pdf={out}", src.as_uri()],
         check=True,
         capture_output=True,
         timeout=120,

@@ -37,17 +37,30 @@ made so far, with its reason: [DECISIONS.md](DECISIONS.md) (D1-D57).
 * 12-model grouped CV (train split): voting 7.20 %, random forest 7.30 %, LightGBM 7.34 %, CatBoost 7.37 %, ...,
   linear regression 8.54 %, kNN 12.36 %.
 
-## Open work
+## Open work (state at handoff, 6 Dec 2026 ~16:15)
 
-1. **Scraping in progress** (another session): about 200 more listings each for Alto, Vitz and Wagon R (D56-D57).
-   When it finishes, the whole pipeline must be re-run **on the student's machine** (raw HTML is only there):
-   `bash scripts/rerun_all.sh` from `used car price/` (about 1.5 h; re-runs the notebooks and rebuilds the report,
-   slides and ZIP). Then commit and push. An agent without the local files cannot do this step.
-2. Proof-read `reports/report.pdf` and `reports/slides.pdf` (name, index number, links, page fit).
-3. Check the app opens without login (Manage app → Settings → Sharing → public).
-4. Submit on Moodle; prepare the 5-minute talk.
+Scraping is **finished** (the other session stopped; `data/raw/crawl10.log` ends with "STOPPED BY USER"). The final
+scrape was parsed and `data/processed/used_cars_lk.csv` rebuilt on the laptop: **6,522 cars** (train 4,566 /
+validation ~978 / test 978), up from 5,539, mainly Wagon R (756) and Alto (714). The raw pages and the parsed text
+stay on the laptop (D10: site terms; descriptions are never published).
 
-Work that does **not** need the local machine (a browser agent can help): reviewing and improving the report /
-slides text in `scripts/make_docs.py`, a presentation script for the 5-minute talk, README wording, and answering
-viva-style questions using `docs/DECISIONS.md` and `models/*.json`. Never edit numbers by hand: they come from the
-JSON files (CLAUDE.md rule 1).
+**Everything in `models/`, `reports/`, the notebooks, `DATA_CARD.md` and the README results is still from the
+5,539-car run and must be regenerated from the new CSV.** That needs no laptop:
+
+```bash
+cd "used car price"
+pip install -r requirements-dev.txt          # Python 3.12
+python -m ipykernel install --user --name used-car
+bash scripts/rerun_all.sh --from-dataset     # ~1.5 h, mostly Optuna tuning; tests + lint at the end
+```
+
+* The ablation's leakage check needs a local-only file; when it is missing the script keeps the last real result.
+* PDFs are printed with a headless Chromium/Edge; without one, `reports/report.html` and `slides.html` are still
+  written and can be printed to PDF from a browser.
+* `dist/used-car-worth-source.zip` is git-ignored: attach it from the run, or build it with `python scripts/make_zip.py`.
+
+Then: check the new numbers in `models/metrics.json` against the text of the report (all numbers come from the
+JSON files, never typed by hand), commit in small steps (`results: ...`, `docs: ...`) and push.
+
+Still for the student: proof-read the PDFs, check the app opens without login, submit on Moodle, prepare the talk.
+The deployed app picks up the new model automatically once `main` has the new `models/` files.
