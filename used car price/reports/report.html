@@ -9,9 +9,13 @@ th, td { border: 1px solid #c8cfdb; padding: 3px 6px; text-align: left; } th { b
 tr.hl td { background: #fff6d6; font-weight: 600; }
 .links td:first-child { width: 22%; font-weight: 600; } .sub { color: #555; margin: 0 0 10px; }
 figure { margin: 8px 0; text-align: center; page-break-inside: avoid; }
-figure img { max-width: 100%; max-height: 82mm; }
+figure img { max-width: 100%; max-height: 72mm; }
+h2, h3 { page-break-after: avoid; }
 figcaption { font-size: 9pt; color: #555; } .two { display: flex; gap: 8px; } .two figure { flex: 1; }
 code { font-size: 9pt; background: #f3f5f9; padding: 0 3px; }
+.theory { background: #f4f7fb; border-left: 3px solid #2b5797; padding: 5px 10px; margin: 8px 0; font-size: 9.8pt;
+} .theory b.t { color: #2b5797; }
+.eq { font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 10.5pt; text-align: center; margin: 4px 0; }
 </style></head><body>
 <h1>Is This Used Car Worth Buying?</h1>
 <p class="sub">A tax-aware fair-value and deal checker for Sri Lanka's used car market<br>
@@ -52,6 +56,18 @@ collection method and limitations are in the data card (<code>DATA_CARD.md</code
 <figure><img src="figures/eda_price_vs_age_by_fuel.png"><figcaption>Price falls with age; hybrids hold value.
 </figcaption></figure>
 <figure><img src="figures/eda_price_by_model.png"><figcaption>Asking price by model.</figcaption></figure></div>
+<figure><img src="figures/data_funnel.png"><figcaption>How 10,015 scraped listings became the 5,680-car dataset, and
+why rows were removed.</figcaption></figure>
+<div class="two">
+<figure><img src="figures/eda_target_distribution.png"><figcaption>Asking price is right-skewed; log price is close
+to symmetric, so log price is the target.</figcaption></figure>
+<figure><img src="figures/eda_price_vs_mileage.png"><figcaption>Price falls with mileage, with wide spread at any
+mileage: mileage alone is not enough.</figcaption></figure></div>
+<div class="two">
+<figure><img src="figures/eda_excise_vs_log_price.png"><figcaption>Excise estimate against log price: strongly
+related, but mostly through engine size and model.</figcaption></figure>
+<figure><img src="figures/eda_text_flags.png"><figcaption>How often sellers make each claim, and the price gap it
+goes with.</figcaption></figure></div>
 
 <h2>3. Preprocessing</h2>
 <ul>
@@ -73,6 +89,33 @@ train and test: train 3,984, validation 850, test
 <li><b>Target and features:</b> the target is log(price), which makes errors relative and the distribution
 symmetric. Features are in three tiers: (1) ad facts, (2) keyword flags from the description, (3) the excise
 estimate.</li></ul>
+<div class="theory"><b class="t">Theory behind these steps (lectures: Feature Engineering; Generalization and
+evaluation).</b>
+<ul style="margin:2px 0">
+<li><b>Skewed target → log transform.</b> A long right tail lets a few expensive cars dominate a squared loss.
+Modelling y = log(price) turns multiplicative effects (a car loses a share of its value each year) into additive
+ones, and an error of ε in log space is a relative error of about ε × 100 % in rupees, so cheap and expensive cars
+count equally.</li>
+<li><b>Missing values.</b> Mode or mean imputation adds bias, and dropping rows throws away data. Gradient-boosted
+trees learn a default branch for missing values at each split, so blanks are kept as blanks; impossible values
+(e.g. a 1,000 cc Aqua) are set to missing rather than guessed.</li>
+<li><b>Outliers.</b> A z-score that uses the mean and standard deviation is itself pulled by the outliers it is
+meant to find. The robust z-score uses the median and the median absolute deviation (MAD) of the car's peer group
+(model, generation, year band) in the training rows:</li></ul>
+<p class="eq">z<sub>i</sub> = | log p<sub>i</sub> − median | / (1.4826 · MAD), &nbsp; flagged if
+z<sub>i</sub> &gt; 3.5</p>
+<ul style="margin:2px 0"><li>1.4826 makes the MAD equal the standard deviation for normal data. Flags are used only
+to leave cars out of <i>training</i>; validation and test keep every car, so the scores are not flattered.</li>
+<li><b>Data leakage and grouped splits.</b> A model must be scored on data it could not have seen. The same car
+re-posted on both sites would put near-identical rows in train and test, and the score would measure memory, not
+generalisation; grouping the split by duplicate group prevents this, and every fitted step (encoders, outlier
+statistics) uses training rows only.</li>
+<li><b>Encoding and scaling.</b> Linear models, kNN and SVR need one-hot encoding and standardised inputs
+(z = (x − μ<sub>train</sub>) / σ<sub>train</sub>) because they use weights or distances. Trees split on thresholds,
+so scaling has no effect on them, and CatBoost and LightGBM take categorical columns directly.</li></ul></div>
+<figure><img src="figures/eda_missingness.png" style="max-height:62mm"><figcaption>Share of missing values per
+column (training rows).
+</figcaption></figure>
 
 <h2>4. Model selection and tuning</h2>
 <p><b>Baselines</b> (allowed only for comparison): a median-price lookup by model and age, linear regression on
@@ -83,6 +126,27 @@ handle natively, and missing values need no imputation. LightGBM uses <b>monoton
 predicted price can never rise with age or mileage <i>with the other inputs held fixed</i>, which keeps the app's
 answers sensible. (km per year is derived from mileage and is not constrained, so a car entered with more mileage
 can still be priced slightly higher; see the limitations.)</p>
+<div class="theory"><b class="t">Theory: why tree ensembles (lectures: Decision Trees; Random
+Forest; Generalization and evaluation).</b>
+<p style="margin:3px 0"><b>Bias–variance.</b> Expected squared error splits into bias² + variance + irreducible
+noise. A linear model is too rigid for depreciation that differs by model (high bias, under-fitting); a single deep
+tree fits the training rows almost perfectly but changes a lot with the sample (high variance, over-fitting).</p>
+<p style="margin:3px 0"><b>Regression trees.</b> A regression tree picks, at each node, the feature and threshold
+that most reduce the sum of squared errors (the regression analogue of information gain), and predicts the mean
+of each leaf. Depth limits, a minimum leaf size and pruning on a validation set control over-fitting.</p>
+<p style="margin:3px 0"><b>Bagging and random forests</b> average B trees grown on bootstrap samples. For trees with
+variance σ² and pairwise correlation ρ the average has variance ρσ² + (1 − ρ)σ²/B, so averaging cuts variance, and
+random feature subsets lower ρ further.</p>
+<p style="margin:3px 0"><b>Gradient boosting</b> instead reduces bias: it adds shallow trees one at a time, each
+fitted to the negative gradient of the loss (for squared error, the current residuals):</p>
+<p class="eq">F<sub>m</sub>(x) = F<sub>m−1</sub>(x) + ν · h<sub>m</sub>(x), &nbsp;&nbsp;
+h<sub>m</sub> ≈ −∂L(y, F)/∂F at F = F<sub>m−1</sub></p>
+<p style="margin:3px 0">The learning rate ν, tree depth or leaves, row and column subsampling and L2 regularisation
+are what tuning controls. <b>CatBoost</b> uses ordered boosting and ordered target statistics, so a car's category
+encoding never uses its own price (avoiding target leakage). <b>LightGBM</b> bins features into histograms, grows
+trees leaf-wise, and supports <b>monotone constraints</b>: a split may not make the prediction rise with age or
+mileage. <b>Stacking</b> fits a non-negative linear combination of the models' out-of-fold predictions; voting is a
+plain average.</p></div>
 <h3>Comparing model families</h3>
 <p>Before tuning, twelve model families were compared on the same grouped 5-fold split of the training rows
 (out-of-fold predictions; validation and test untouched; notebook <code>02_explore_and_preprocess.ipynb</code>).
@@ -99,6 +163,13 @@ numeric columns.</p>
 </figure>
 <p>For the three most common small cars (out-of-fold MAPE):</p>
 <table><tr><th>Model</th><th>Wagon R</th><th>Alto</th><th>Vitz</th></tr><tr><td>Voting: CatBoost + LightGBM</td><td>4.5 %</td><td>4.2 %</td><td>3.8 %</td></tr><tr><td>CatBoost (tuned)</td><td>4.6 %</td><td>4.1 %</td><td>3.8 %</td></tr><tr><td>Gradient boosting (sklearn)</td><td>4.6 %</td><td>4.2 %</td><td>3.8 %</td></tr><tr><td>Random forest</td><td>4.7 %</td><td>4.3 %</td><td>3.9 %</td></tr><tr><td>LightGBM (tuned)</td><td>4.5 %</td><td>4.5 %</td><td>4.0 %</td></tr><tr><td>Median lookup (baseline)</td><td>5.4 %</td><td>5.8 %</td><td>4.2 %</td></tr><tr><td>Decision tree (baseline)</td><td>4.7 %</td><td>5.0 %</td><td>4.6 %</td></tr><tr><td>SVR (RBF)</td><td>5.3 %</td><td>4.9 %</td><td>4.3 %</td></tr><tr><td>Ridge</td><td>6.2 %</td><td>5.7 %</td><td>4.9 %</td></tr><tr><td>Linear regression (baseline)</td><td>6.1 %</td><td>5.6 %</td><td>4.9 %</td></tr><tr><td>Lasso</td><td>6.4 %</td><td>5.7 %</td><td>5.0 %</td></tr><tr><td>kNN (k=7)</td><td>6.2 %</td><td>6.1 %</td><td>6.4 %</td></tr></table>
+<div class="theory"><b class="t">Theory: cross-validation and tuning.</b> In k-fold
+cross-validation every training row is used for fitting k − 1 times and for scoring once, giving a less noisy
+estimate than one hold-out split; <b>GroupKFold</b> keeps all copies of one car in the same fold. Hyperparameters
+are chosen on these folds, the final model is chosen on the validation set, and the test set is used once, so
+none of these choices can over-fit the test score. Grid search wastes trials on unimportant parameters; Optuna's
+<b>Tree-structured Parzen Estimator</b> is a Bayesian optimiser: it models which settings gave good and bad scores
+and proposes new trials where the ratio of good to bad density is highest.</div>
 <p><b>Tuning</b> used Optuna (TPE sampler) on the training rows only, with 5-fold GroupKFold on the duplicate group
 and pooled RMSE of log price as the objective:</p>
 <table><tr><th>Model</th><th>Trials</th><th>Best CV RMSE (log)</th><th>Time</th><th>Search space</th></tr>
@@ -110,10 +181,22 @@ refitted on train + validation and the test set was scored <b>once</b>.</p>
 <div class="two"><figure><img src="figures/tuning_history_lightgbm.png"><figcaption>Optuna history, LightGBM.
 </figcaption></figure><figure><img src="figures/tuning_importance_lightgbm.png"><figcaption>Hyperparameter
 importance, LightGBM.</figcaption></figure></div>
+<div class="two"><figure><img src="figures/tuning_history_catboost.png"><figcaption>Optuna history, CatBoost.
+</figcaption></figure><figure><img src="figures/tuning_importance_catboost.png"><figcaption>Hyperparameter
+importance, CatBoost.</figcaption></figure></div>
 
 <h2>5. Evaluation results</h2>
 <p>Metrics: MAE in rupees (what a buyer feels), MAPE and median absolute percentage error (relative error, fair
 across cheap and expensive cars), and R² and RMSE on log price (the training objective).</p>
+<div class="theory"><b class="t">Theory: regression metrics (lecture: Evaluation Metrics).</b> Signed errors cancel,
+so regression metrics measure the size of the error. With asking price y<sub>i</sub>, prediction
+ŷ<sub>i</sub> and n cars:
+<p class="eq">MAE = (1/n) Σ |y<sub>i</sub> − ŷ<sub>i</sub>| &nbsp;&nbsp; RMSE = √[(1/n) Σ (y<sub>i</sub> −
+ŷ<sub>i</sub>)²] &nbsp;&nbsp; MAPE = (100/n) Σ |y<sub>i</sub> − ŷ<sub>i</sub>| / y<sub>i</sub> &nbsp;&nbsp;
+R² = 1 − Σ (y<sub>i</sub> − ŷ<sub>i</sub>)² / Σ (y<sub>i</sub> − ȳ)²</p>
+MAE is in rupees and treats every error alike; RMSE squares errors, so it punishes large misses more; MAPE is
+scale-free, so a Rs 300,000 miss on a Rs 3 M Alto counts more than on a Rs 15 M Premio. The median APE is robust to
+the few cars with very wrong asking prices. RMSE and R² are reported on log price, the scale the models optimise.</div>
 <h3>Validation (850 cars, every model fitted on train)</h3>
 <table><tr><th>Model</th><th>MAE (LKR)</th><th>MAPE</th><th>Median APE</th><th>R² (log)</th><th>RMSE (log)</th></tr><tr><td>Median lookup (model, age) <i>(baseline)</i></td><td>522,906</td><td>6.4 %</td><td>4.1 %</td><td>0.893</td><td>0.127</td></tr>
 <tr><td>Linear regression (log price) <i>(baseline)</i></td><td>533,104</td><td>6.9 %</td><td>5.2 %</td><td>0.943</td><td>0.092</td></tr>
@@ -124,6 +207,8 @@ across cheap and expensive cars), and R² and RMSE on log price (the training ob
 <p>The chosen model cuts the validation MAPE from 5.8 % (best baseline by log-RMSE,
 decision tree) to 5.4 % and the MAE from
 Rs. 451,140 to Rs. 419,545. The ensembles did not beat the single model, so the simpler single model was kept. The difference is not uniform: on the median error the simple median lookup (4.1 %) is as good as the complex model (4.1 %). For a typical, common car a simple average is already close; the complex model's advantage is on unusual cars, where it makes far fewer large errors (RMSE in rupees).</p>
+<figure><img src="figures/eval_val_comparison.png"><figcaption>Validation MAPE of every candidate. Baselines in grey,
+the chosen model in orange.</figcaption></figure>
 <h3>Test (846 cars, scored once)</h3>
 <table><tr><th>Model</th><th>MAE (LKR)</th><th>MAPE</th><th>Median APE</th><th>R² (log)</th><th>RMSE (log)</th></tr><tr class="hl"><td>CatBoost (tuned)</td><td>394,075</td><td>5.1 %</td>
 <td>3.6 %</td><td>0.957</td><td>0.079</td></tr><tr><td>App model (LightGBM q50)</td><td>395,729</td><td>5.1 %</td><td>3.5 %</td><td>0.955</td><td>0.080</td></tr></table>
@@ -136,11 +221,30 @@ the cheapest and the most expensive cars and for the models with the fewest rows
 <tr><td>10-20M</td><td>124</td><td>5.2 %</td><td>4.5 %</td></tr>
 <tr><td>&gt;= 20M</td><td>3</td><td>19.0 %</td><td>3.4 %</td></tr></table>
 <p>Hardest models on test: Corolla (8.3 %, n = 50), Lancer (6.8 %, n = 15), Grace (6.7 %, n = 2).</p>
+<figure><img src="figures/eval_pred_vs_actual.png" style="max-height:78mm"><figcaption>Test cars: predicted against
+asking price on log axes. Points on the dashed line are perfect; the band is ±10 %.</figcaption></figure>
+<figure><img src="figures/eval_error_distribution.png"><figcaption>Left: signed test errors are centred on zero (no
+systematic over- or under-pricing). Right: absolute error by price band; the Rs 20 M+ band has only 3 cars.
+</figcaption></figure>
+<figure><img src="figures/eval_by_model.png"><figcaption>Left: test MAPE per car model (grey = under 20 test cars).
+Right: share of test cars inside the q10–q90 range with one global offset (grey) and the per-model offset used in
+the app (orange); models with fewer than 40 validation cars use the global offset, so both dots coincide.
+</figcaption></figure>
 <h3>Price range</h3>
 <p>The fair range comes from LightGBM quantile models (10th and 90th percentile) calibrated with conformalized
 quantile regression on the validation set. Target coverage 80 %; test coverage
 74.5 % before calibration and <b>82.4 %</b> after, with a mean range
 width of Rs. 1,319,262.</p>
+<div class="theory"><b class="t">Theory: quantile regression and conformal
+calibration.</b> A quantile model for level τ minimises the pinball loss
+<p class="eq">L<sub>τ</sub>(y, q) = τ (y − q) if y ≥ q, &nbsp; (1 − τ)(q − y) otherwise</p>
+whose minimiser is the τ-quantile of price given the car, so τ = 0.1 and 0.9 give the ends of an 80 % range.
+Quantile models are often over-confident, so <b>conformalized quantile regression</b> (Romano et al., 2019) scores
+each validation car with E<sub>i</sub> = max(q̂<sub>10</sub> − y<sub>i</sub>, y<sub>i</sub> − q̂<sub>90</sub>) and
+widens every range by the ⌈(n + 1)(1 − α)⌉-th smallest score; for new cars from the same distribution this
+guarantees at least 1 − α coverage. The verdict then compares the asking price with the calibrated range: above
+q90 is <b>Overpriced</b>, inside is <b>Fair</b>, from 0.8 × q10 to q10 is a <b>Good deal</b>, and below 0.8 × q10 is
+<b>Suspiciously cheap</b> (often a scam or a hidden problem).</div>
 <h3>Does the tax feature help? (ablation, grouped CV on train)</h3>
 <table><tr><th>Features</th><th>MAE (LKR)</th><th>MAPE</th><th>RMSE (log)</th></tr><tr><td>tier1</td><td>401,010</td><td>5.4 %</td><td>0.0736</td></tr>
 <tr><td>tier1+2</td><td>400,145</td><td>5.4 %</td><td>0.0731</td></tr>
@@ -152,10 +256,27 @@ showed random CV
 looking better than grouped CV by 0.0046 log-RMSE, which is why every
 split is grouped.</p>
 <h3>Explanation (SHAP)</h3>
+<div class="theory"><b class="t">Theory: Shapley values (lecture: SHAP Analysis).</b> SHAP treats
+the features as players in a cooperative game whose payout is the prediction. Feature i receives its average
+marginal contribution over all subsets S of the other features F:
+<p class="eq">φ<sub>i</sub> = Σ<sub>S ⊆ F∖i</sub> |S|! (|F| − |S| − 1)! / |F|! · [ f(S ∪ i) − f(S) ]</p>
+It is the only attribution that satisfies four axioms: <b>efficiency</b> (the φ<sub>i</sub> add up to the prediction
+minus the average prediction), <b>symmetry</b>, <b>dummy</b> (a feature that never matters gets zero) and
+<b>linearity</b>. TreeSHAP computes exact values for tree models in polynomial time; here the base value plus the
+SHAP values reproduce each prediction to within 10<sup>−5</sup> (checked in the tests). Values are in log price,
+so a SHAP value of +0.10 means about +10 % on the price.</div>
 <p>The features that move the price most are age, model, make, body_type, transmission.</p>
 <div class="two"><figure><img src="figures/shap_bar.png"><figcaption>Global importance (mean |SHAP|).</figcaption>
 </figure><figure><img src="figures/shap_waterfall_typical.png"><figcaption>One car explained.</figcaption></figure>
 </div>
+<div class="two"><figure><img src="figures/shap_beeswarm.png"><figcaption>Every test car: red = high feature value.
+Older cars (high age) get large negative values.</figcaption></figure>
+<figure><img src="figures/shap_dependence_excise.png"><figcaption>SHAP value of the excise estimate against its
+value: the learned tax effect behind the what-if.</figcaption></figure></div>
+<div class="two"><figure><img src="figures/shap_waterfall_under.png"><figcaption>The car the model prices furthest below
+its asking price (possibly overpriced).</figcaption></figure>
+<figure><img src="figures/shap_waterfall_over.png"><figcaption>The car the model prices furthest above its
+asking price (a possible good deal, or a hidden problem).</figcaption></figure></div>
 
 <h2>6. Application and deployment</h2>
 <p>The application is a Streamlit web app. In the sidebar the user picks the make and model and enters the year,
@@ -201,5 +322,9 @@ customs duty and Central Bank exchange-rate features; an image model for conditi
 <li>Akiba et al. (2019), Optuna: a next-generation hyperparameter optimization framework. KDD.</li>
 <li>Lundberg and Lee (2017), A unified approach to interpreting model predictions (SHAP). NeurIPS.</li>
 <li>Romano, Patterson and Candès (2019), Conformalized quantile regression. NeurIPS.</li>
+<li>Breiman (2001), Random forests. Machine Learning 45. Friedman (2001), Greedy function approximation: a gradient
+boosting machine. Annals of Statistics.</li>
+<li>CM3720 lecture notes: Machine Learning Intro; Multiple Linear Regression; Decision Trees; Random Forest;
+Feature Engineering; Generalization and evaluation; Evaluation Metrics; SHAP Analysis; Support Vector Machine.</li>
 <li>scikit-learn, pandas, Streamlit and BeautifulSoup documentation.</li></ul>
 </body></html>
