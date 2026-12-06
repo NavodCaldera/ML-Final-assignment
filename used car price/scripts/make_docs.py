@@ -26,7 +26,7 @@ REPO_URL = "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%2
 DATA_URL = os.environ.get(
     "DATA_URL", "https://github.com/NavodCaldera/ML-Final-assignment/tree/main/used%20car%20price/data/processed"
 )
-APP_URL = os.environ.get("APP_URL", "(deployment link to be added)")
+APP_URL = os.environ.get("APP_URL", "https://ml-final-assignment-wxmeow9sb9xxrsszwhcnme.streamlit.app")
 EDGE = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
