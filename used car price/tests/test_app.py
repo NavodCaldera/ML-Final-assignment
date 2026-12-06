@@ -69,7 +69,8 @@ def make_fake_artifacts(folder: Path) -> Path:
     yom = SCRAPE_YEAR - X["age"]
     stats = {
         "yom_min": int(yom.min()), "yom_max": int(yom.max()), "mileage_p99": float(X["mileage_km"].quantile(0.99)),
-        "make_models": {"Toyota": sorted(X["model"].unique())}, "towns": sorted(X["town"].unique()),
+        "make_models": {"Toyota": sorted(X["model"].unique())},
+        "towns": sorted(X["town"].unique()) if "town" in X else [],
         "transmissions": ["automatic"], "conditions": ["registered"],
         "engine_cc_by_model": {"Vitz": 1000, "Aqua": 1500, "Axio": 1500}, "n_train": len(X),
     }  # fmt: skip
@@ -135,7 +136,7 @@ def test_app_refuses_implausible_asking(monkeypatch, fake_dir):
 
 def test_app_warns_out_of_range(monkeypatch, fake_dir):
     at = run_app(monkeypatch, fake_dir)
-    at.sidebar.slider(key="yom").set_value(1990)
+    at.sidebar.slider(key="yom").set_value(2001)  # inside the slider (D58), older than the fake training cars
     at.run()
     assert not at.exception
     assert any("extrapolated" in w.value for w in at.warning)
