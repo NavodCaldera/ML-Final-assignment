@@ -1,0 +1,32 @@
+# Excise duty on motor cars (HS 87.03), typed by hand from Gazette Extraordinary 2418/43 (10 Jan 2025), Schedule I.
+# 2434/04 (28 Apr 2025) and 2421/42 (31 Jan 2025) change only electric-vehicle rows, which this data does not have.
+# The gazette gives identical rates for "not more than three years old" and "more than three years old", so each band
+# is one row for all ages (0-99). Pages are PDF page numbers. A row not read with confidence has status needs_check
+# and an empty rate (never guessed).
+# Petrol <=1000 cc (8703.21.69/.79): "Rs.1,992,000 per unit or Rs.2,450 per cm3", higher applies. Only the cm3 rate is
+#   encoded; the per-unit floor only binds below 813 cc, and the smallest petrol car in the data is 850 cc.
+# Hybrid <=1000 cc (8703.40.28/.29) is a flat Rs.1,810,900 per unit; the table has no per-unit type -> needs_check.
+fuel_type,age_min,age_max,capacity_unit,band_min,band_max,rate_lkr_per_unit,gazette_no,page,status
+petrol,0,99,cc,0,1000,2450,2418/43,11,verified
+petrol,0,99,cc,1000,1300,3850,2418/43,12,verified
+petrol,0,99,cc,1300,1500,4450,2418/43,12,verified
+petrol,0,99,cc,1500,1600,5150,2418/43,12,verified
+petrol,0,99,cc,1600,1800,6400,2418/43,12,verified
+petrol,0,99,cc,1800,2000,7700,2418/43,12,verified
+petrol,0,99,cc,2000,2500,8450,2418/43,12,verified
+petrol,0,99,cc,2500,2750,9650,2418/43,12,verified
+petrol,0,99,cc,2750,3000,10850,2418/43,12,verified
+petrol,0,99,cc,3000,4000,12050,2418/43,12,verified
+petrol,0,99,cc,4000,99999,13300,2418/43,13,verified
+hybrid,0,99,cc,0,1000,,2418/43,14,needs_check
+hybrid,0,99,cc,1000,1300,2750,2418/43,14,verified
+hybrid,0,99,cc,1300,1500,3450,2418/43,14,verified
+hybrid,0,99,cc,1500,1600,4800,2418/43,15,verified
+hybrid,0,99,cc,1600,1800,6300,2418/43,15,verified
+hybrid,0,99,cc,1800,2000,6900,2418/43,15,verified
+hybrid,0,99,cc,2000,2500,7250,2418/43,15,verified
+hybrid,0,99,cc,2500,2750,8450,2418/43,15,verified
+hybrid,0,99,cc,2750,3000,9650,2418/43,15,verified
+hybrid,0,99,cc,3000,4000,10850,2418/43,15,verified
+hybrid,0,99,cc,4000,99999,12050,2418/43,16,verified
+diesel,0,99,cc,0,1500,5550,2418/43,13,verified
